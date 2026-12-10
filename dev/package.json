@@ -1,0 +1,11 @@
+{
+  "name": "agentic-wp-dev",
+  "private": true,
+  "description": "Local WordPress for developing the Agentic WP plugin.",
+  "scripts": {
+    "wp": "wp-playground-cli server --port=9400 --site-url=http://localhost:9400 --mount=../plugin/agentic-wp:/wordpress/wp-content/plugins/agentic-wp --mount=.:/wordpress/wp-content/agwp-dev --blueprint=./blueprint.json --login"
+  },
+  "devDependencies": {
+    "@wp-playground/cli": "3.1.52"
+  }
+}

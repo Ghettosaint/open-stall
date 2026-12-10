@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Copies the browser runtime from a checkout of github.com/cognizant-ai-labs/agentic-web
+# into the plugin, with two changes so any web server can serve it as static files:
+#   1. generated/*.gen.mjs become *.gen.js, and the imports that name them follow.
+#      Many hosts send .mjs with a type browsers refuse for modules.
+#   2. generated/agent-runner.bundle.js (1.5 MB) is left out. The runtime loads it only
+#      for a non-static deployment with ?runner=langchain, which this plugin never uses.
+#
+# Usage: dev/sync-runtime.sh <path to the agentic-web checkout>
+set -euo pipefail
+
+UPSTREAM="${1:?path to the agentic-web checkout}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+DEST="$HERE/../plugin/agentic-wp/runtime"
+SRC="$UPSTREAM/skills/agentify-website/runtime"
+
+# Empty the folder and keep it: a running local WordPress may have it mounted.
+mkdir -p "$DEST"
+find "$DEST" -mindepth 1 -delete
+cp -R "$SRC"/. "$DEST"/
+rm -f "$DEST/generated/agent-runner.bundle.js"
+for f in "$DEST"/generated/*.gen.mjs; do
+  mv "$f" "${f%.mjs}.js"
+done
+grep -rl '\.gen\.mjs' "$DEST" | while read -r f; do
+  sed -i 's/\.gen\.mjs"/.gen.js"/g' "$f"
+done
+# 3. Ask the visitor before every write, not only before irreversible actions. Spec §3.1:
+#    the runtime MUST show the destination and arguments before a write or irreversible
+#    operation.
+patch_line() {
+  local file="$1" old="$2" new="$3"
+  grep -qF "$old" "$file" || { echo "sync-runtime: patch target not found in $file: $old" >&2; exit 1; }
+  OLD="$old" NEW="$new" python - "$file" <<'PY'
+import os, sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+text = text.replace(os.environ["OLD"], os.environ["NEW"], 1)
+open(path, "w", encoding="utf-8", newline="").write(text)
+PY
+}
+patch_line "$DEST/runner.js" \
+  'if (action.effect === "irreversible" && typeof ctx.confirmWebsiteActions !== "function") {' \
+  'if (action.effect !== "read" && typeof ctx.confirmWebsiteActions !== "function") { // Changed by Agentic WP: writes ask too.'
+patch_line "$DEST/runner.js" \
+  'const confirm = registered.effect === "irreversible" && ctx.isTop' \
+  'const confirm = registered.effect !== "read" && ctx.isTop // Changed by Agentic WP: writes ask too.'
+patch_line "$DEST/index.js" \
+  'names.push(directTools && action.effect === "irreversible" ? `${name} (asks you first)` : name);' \
+  'names.push(directTools && action.effect !== "read" ? `${name} (asks you first)` : name); // Changed by Agentic WP: writes ask too.'
+
+git -C "$UPSTREAM" rev-parse HEAD > "$DEST/UPSTREAM_COMMIT.txt"
+cat > "$DEST/CHANGES.txt" <<'EOF'
+This folder is the browser runtime from github.com/cognizant-ai-labs/agentic-web
+(skills/agentify-website/runtime), at the commit in UPSTREAM_COMMIT.txt, under the
+Apache License 2.0 (LICENSE.txt). Changed by the Agentic WP plugin's dev/sync-runtime.sh:
+- generated/*.gen.mjs were renamed to *.gen.js, and the imports that name them changed.
+- generated/agent-runner.bundle.js was left out.
+- runner.js and index.js ask the visitor before every write, not only before
+  irreversible actions (lines marked "Changed by Agentic WP").
+EOF
+echo "Runtime synced from $(cat "$DEST/UPSTREAM_COMMIT.txt")"
