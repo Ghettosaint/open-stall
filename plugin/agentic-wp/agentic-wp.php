@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Agentic WP
  * Description:       Turns this WordPress site into an open agentic website: it publishes an agent network, runs it in the visitor's browser and lets the agents use the site's own content and shop.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AGWP_VERSION', '0.2.0' );
+define( 'AGWP_VERSION', '0.3.0' );
 define( 'AGWP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AGWP_URL', plugin_dir_url( __FILE__ ) );
 

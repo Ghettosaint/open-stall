@@ -1,0 +1,7 @@
+This folder is the browser runtime from github.com/cognizant-ai-labs/agentic-web
+(skills/agentify-website/runtime), at the commit in UPSTREAM_COMMIT.txt, under the
+Apache License 2.0 (LICENSE.txt). Changed by the Agentic WP plugin's dev/sync-runtime.sh:
+- generated/*.gen.mjs were renamed to *.gen.js, and the imports that name them changed.
+- generated/agent-runner.bundle.js was left out.
+- runner.js and index.js ask the visitor before every write, not only before
+  irreversible actions (lines marked "Changed by Agentic WP").

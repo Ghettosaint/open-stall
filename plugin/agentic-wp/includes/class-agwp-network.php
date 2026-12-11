@@ -133,7 +133,8 @@ class AGWP_Network {
 			),
 			'actions'       => array(
 				'version'    => 1,
-				'module'     => './site-actions.js',
+				// Served as a static file from the plugin's folder, on this site's origin.
+				'module'     => AGWP_URL . 'assets/site-actions.js',
 				'bridge'     => './bridge/action-bridge.html',
 				'agentTools' => self::agent_tools(),
 			),
@@ -192,15 +193,22 @@ class AGWP_Network {
 	}
 
 	/**
-	 * Build bridge/agent-manifest.json, which the action bridge reads. It shares no
-	 * actions yet, so it names no module.
+	 * Build bridge/agent-manifest.json, which the action bridge reads. When the site
+	 * shares its public reads, it names the module that registers them.
 	 *
 	 * @return array The bridge manifest.
 	 */
 	public static function bridge_manifest() {
-		return array(
+		$manifest = array(
 			'networks' => array( array( 'name' => self::name() ) ),
 		);
+		if ( AGWP_Settings::get( 'share_reads' ) ) {
+			$manifest['actions'] = array(
+				'version' => 1,
+				'module'  => AGWP_URL . 'assets/bridge-actions.js',
+			);
+		}
+		return $manifest;
 	}
 
 	/**
@@ -336,7 +344,8 @@ class AGWP_Network {
 		if ( AGWP_Settings::has_shop() ) {
 			$text .= "- For products, prices and stock, call website_search_products.\n"
 				. "- Add to the cart or change it only when the visitor asks, with a product id from website_search_products. Call website_get_cart first when you need the cart.\n"
-				. "- To pay, send the visitor to the checkout link from website_get_site_info. You cannot place orders.\n";
+				. "- To pay, send the visitor to the checkout link from website_get_site_info. You cannot place orders.\n"
+				. "- Another site's assistant may ask you instead of a visitor. Then you have no cart tools: answer with each product's name, price, currency, stock, link and cart_link from website_search_products, so the visitor can buy here.\n";
 		}
 		return $text;
 	}

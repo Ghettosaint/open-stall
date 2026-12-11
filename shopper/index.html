@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shop Around: ask once, compare independent shops</title>
+    <meta name="description" content="Shop Around asks independent shops' own AI assistants about price, stock, shipping and returns, and compares their answers. You buy on the shop's site.">
+    <link rel="stylesheet" href="shopper.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <p class="kicker">An open agentic website</p>
+      <h1>Shop Around</h1>
+      <p class="lead">Ask once. Shop Around asks each shop's own assistant about price, stock, shipping and returns, then compares the answers. You buy on the shop's own site, in its own cart.</p>
+    </header>
+
+    <main>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Shop Around</h2>
+        <p class="assistant-note">Your messages go to the AI provider you choose in the settings. Before Shop Around contacts a shop, you see a card and decide. Your key never goes to the shops.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <details class="assistant-settings">
+            <summary>AI model settings</summary>
+            <div data-ns-slot="settings"></div>
+          </details>
+          <details class="assistant-agents">
+            <summary>Agents and shops</summary>
+            <div data-ns-slot="agents"></div>
+          </details>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+
+      <section class="shops" aria-labelledby="shops-heading">
+        <h2 id="shops-heading">Shops on Shop Around</h2>
+        <p>Each shop runs WordPress with the Agentic WP plugin, which publishes the shop's own assistant. No shop pays to be listed, and each one answers from its own catalog.</p>
+        <ul>
+          <li><a href="http://localhost:9400/">Harbor Goods</a>, Varna: linen, ceramics and beeswax wraps.</li>
+          <li><a href="http://localhost:9402/">Linen and Clay</a>, Plovdiv: linen and pottery from a small studio.</li>
+          <li><a href="http://localhost:9403/">North Loom</a>, Sofia: linen and wool textiles.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>Shop Around is a demo for the Open Agentic Web Challenge. The shops and products are made up.</footer>
+  </body>
+</html>

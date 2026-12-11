@@ -71,6 +71,8 @@ class AGWP_Settings {
 			'theme_primary'  => '#2f5bea',
 			'allowed_peers'  => array(),
 			'sample_queries' => array(),
+			// Let other agent sites search this site's public articles, pages and products.
+			'share_reads'    => true,
 		);
 	}
 

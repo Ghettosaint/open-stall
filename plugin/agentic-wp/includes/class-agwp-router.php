@@ -18,13 +18,11 @@ defined( 'ABSPATH' ) || exit;
 class AGWP_Router {
 
 	/**
-	 * Files from this plugin's folder served at the root. The manifest names the actions
-	 * module by a path next to it. The runtime itself is served as static files from the
-	 * plugin's folder, which is faster than going through WordPress.
+	 * Files from this plugin's folder served at the root. None today: the runtime and the
+	 * actions modules are served as static files from the plugin's folder, which is much
+	 * faster than going through WordPress, and the manifests name them by that address.
 	 */
-	const STATIC_FILES = array(
-		'site-actions.js' => 'assets/site-actions.js',
-	);
+	const STATIC_FILES = array();
 
 	/**
 	 * Content types by file extension.
@@ -185,19 +183,19 @@ class AGWP_Router {
 			exit;
 		}
 		$script = AGWP_URL . 'runtime/action-bridge.js?ver=' . AGWP_VERSION;
-		echo "<!doctype html>
-<html lang=\"en\">
+		?>
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset=\"utf-8\">
-<meta name=\"robots\" content=\"noindex\">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
 <title>Action bridge</title>
-";
-		echo '<script type="module" src="' . esc_url( $script ) . '"></script>' . "
-";
-		echo "</head>
+<script>window.agwpConfig = <?php echo wp_json_encode( AGWP_Mount::config() ); ?>;</script>
+<script type="module" src="<?php echo esc_url( $script ); ?>"></script>
+</head>
 <body></body>
 </html>
-";
+		<?php
 		exit;
 	}
 

@@ -237,7 +237,7 @@ export class SiteActions {
   static searchProductsAction() {
     return {
       name: "search_products",
-      description: "Search the shop's products. Returns up to 10 with id, name, price, sale price, currency, stock, short description and link. Leave query empty to list products. Changes nothing.",
+      description: "Search the shop's products. Returns up to 10 with id, name, price, sale price, currency, stock, short description, link and cart_link (opens this shop's cart with the product added). Leave query empty to list products. Changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -288,8 +288,27 @@ export class SiteActions {
         type: p.type,
         short_description: SiteApi.text(p.short_description).slice(0, 300),
         url: p.permalink,
+        // Opens this shop's cart with the product added, on the shop's own site.
+        cart_link: SiteActions.cartLink(p.id),
       })),
     };
+  }
+
+  /**
+   * Build a link that adds one product to this shop's cart and opens the cart. It works
+   * from any site: the visitor follows it and the shop's own page adds the product.
+   *
+   * :param id: The product id.
+   * :return: The link, or "" when the shop has no cart page.
+   */
+  static cartLink(id) {
+    const cart = CONFIG.shop?.cartUrl;
+    if (!cart) {
+      return "";
+    }
+    const url = new URL(cart);
+    url.searchParams.set("add-to-cart", String(id));
+    return url.href;
   }
 
   static getCartAction() {

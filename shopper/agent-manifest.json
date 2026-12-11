@@ -1,0 +1,73 @@
+{
+  "brand": "Shop Around",
+  "networks": [
+    {
+      "name": "shop_around",
+      "front_man": "shopping_assistant",
+      "hocon": "./shop_around.network.json",
+      "description": "Ask once, and Shop Around asks the shops that publish an agent network, then compares their prices, stock, shipping and returns. You buy on the shop's own site.",
+      "tags": [
+        "shopping",
+        "comparison",
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "I need two linen hand towels under 25 dollars each. Who has them in stock?",
+        "Compare linen napkin sets: price per napkin, stock and shipping.",
+        "Which shop takes returns on opened items?",
+        "Can you buy the cheapest one for me with my card?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:9400",
+    "http://localhost:9402",
+    "http://localhost:9403"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the shops in allowed_peers, after the visitor agrees on a card for each."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "shop_around",
+    "front_man": "shopping_assistant",
+    "available": false,
+    "reason": "The network runs in the visitor's browser; this site has no public MCP server."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "shop_around",
+        "front_man": "shopping_assistant",
+        "aliases": [
+          "shop_around",
+          "shopping_assistant"
+        ],
+        "url": "shop_around"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

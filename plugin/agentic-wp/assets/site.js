@@ -106,8 +106,8 @@ export class AssistantPanel {
       });
       AssistantPanel.engine = booted.engine;
       if (globalThis.agwpConfig?.shop) {
-        // The same module instance the runtime loaded through the manifest, from the root.
-        const { SiteApi } = await import(new URL("site-actions.js", siteBase).href);
+        // The same module instance the runtime loaded through the manifest.
+        const { SiteApi } = await import(new URL("site-actions.js", import.meta.url).href);
         CartReview.install(booted.engine, SiteApi);
       }
       ChatFollow.start(document.querySelector("#agent-app"));

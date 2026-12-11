@@ -59,4 +59,10 @@ Apache License 2.0 (LICENSE.txt). Changed by the Agentic WP plugin's dev/sync-ru
 - runner.js and index.js ask the visitor before every write, not only before
   irreversible actions (lines marked "Changed by Agentic WP").
 EOF
+# The Shop Around demo site uses the same runtime.
+SHOPPER="$HERE/../shopper/runtime"
+mkdir -p "$SHOPPER"
+find "$SHOPPER" -mindepth 1 -delete
+cp -R "$DEST"/. "$SHOPPER"/
+
 echo "Runtime synced from $(cat "$DEST/UPSTREAM_COMMIT.txt")"
