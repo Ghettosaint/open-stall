@@ -27,7 +27,7 @@ class AGWP_Mount {
 	 * @return bool True on front-end pages.
 	 */
 	public static function enabled() {
-		return ! is_admin() && ! wp_doing_ajax() && ! is_feed() && ! is_embed();
+		return AGWP_Settings::get( 'show_launcher' ) && ! is_admin() && ! wp_doing_ajax() && ! is_feed() && ! is_embed();
 	}
 
 	/**

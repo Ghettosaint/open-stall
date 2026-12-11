@@ -4,7 +4,7 @@ A WordPress plugin that turns a WordPress or WooCommerce site into an open agent
 website, as defined by the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
 Working name; built for the Open Agentic Web Challenge.
 
-## What it does now (0.3.0)
+## What it does now (0.4.0)
 
 - Publishes `agent-manifest.json`, `<network>.network.json`, `links.json`, `agent-mcp.json`,
   `.well-known/nsdeploy.json`, `.well-known/nsdeploy-agent.json` and `bridge/` at the
@@ -22,6 +22,9 @@ Working name; built for the Open Agentic Web Challenge.
 - Shares its public reads (site info, articles, pages, product search) with every other
   agent site through `bridge/`. Product results carry a `cart_link` that opens the shop's
   own cart with the product added.
+- Settings > Agentic WP: what the site publishes, what visitors and other agents can do,
+  the settings, and a check that reads the public files the way another agent site does
+  and says what to fix.
 - Passes `check_partner.mjs` from the agentic-web repo.
 
 ## Shop Around
@@ -29,6 +32,16 @@ Working name; built for the Open Agentic Web Challenge.
 `shopper/` is a static demo site that works for the buyer. Its agent asks every shop
 that runs the plugin, after a consent card for each, and compares price and stock in one
 table. The buyer follows a cart link and buys on the shop's own site.
+
+## Demo Shop helper
+
+`demo-shop/agwp-demo-shop/` is a small plugin that fills a WooCommerce site with one of
+three made-up test shops (Tools > Demo shop). The local blueprints use the same data.
+
+## Install ZIPs
+
+`python dev/build-zips.py` writes `dist/agentic-wp-<version>.zip` and
+`dist/agwp-demo-shop-<version>.zip`. Steps for a real host are in `INSTALL.md` (Bulgarian).
 
 ## Layout
 

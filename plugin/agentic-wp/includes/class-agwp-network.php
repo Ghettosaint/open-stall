@@ -58,6 +58,20 @@ class AGWP_Network {
 	}
 
 	/**
+	 * Return the names of the reads other agent sites get through the bridge. They must
+	 * match assets/bridge-actions.js.
+	 *
+	 * @return string[] The action names.
+	 */
+	public static function shared_tools() {
+		$tools = array( 'get_site_info', 'search_content', 'read_content' );
+		if ( AGWP_Settings::has_shop() ) {
+			$tools[] = 'search_products';
+		}
+		return $tools;
+	}
+
+	/**
 	 * Return one short sentence on what the assistant does here.
 	 *
 	 * @return string The description.
@@ -80,6 +94,15 @@ class AGWP_Network {
 		if ( ! empty( $saved ) ) {
 			return array_values( $saved );
 		}
+		return self::default_sample_queries();
+	}
+
+	/**
+	 * Return the sample questions used when the owner saved none.
+	 *
+	 * @return string[] The questions.
+	 */
+	public static function default_sample_queries() {
 		$queries = array( 'What is this site about?', 'Find articles about getting started.' );
 		if ( AGWP_Settings::has_shop() ) {
 			$queries[] = 'What products do you have under 30 dollars?';

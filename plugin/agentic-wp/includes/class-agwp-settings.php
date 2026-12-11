@@ -8,8 +8,8 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads the plugin's settings. Every value has a default, so the plugin works right
- * after it is turned on. The admin page (later) only overrides these.
+ * Reads and cleans the plugin's settings. Every value has a default, so the plugin works
+ * right after it is turned on. The admin page only overrides these.
  */
 class AGWP_Settings {
 
@@ -73,6 +73,8 @@ class AGWP_Settings {
 			'sample_queries' => array(),
 			// Let other agent sites search this site's public articles, pages and products.
 			'share_reads'    => true,
+			// Show the "Ask <site>" button on the site's pages.
+			'show_launcher'  => true,
 		);
 	}
 
@@ -91,6 +93,116 @@ class AGWP_Settings {
 			$slug = 'site_' . $slug;
 		}
 		return rtrim( substr( $slug, 0, 40 ), '_' ) . '_agents';
+	}
+
+	/**
+	 * Clean settings sent from the admin page. Unknown keys are dropped; a bad value
+	 * falls back to the default and adds a message.
+	 *
+	 * @param array $input  The raw values.
+	 * @param array $errors Receives one message per value that was refused.
+	 * @return array The clean settings.
+	 */
+	public static function sanitize( $input, &$errors = array() ) {
+		$defaults = self::defaults();
+		$clean    = array();
+		$input    = is_array( $input ) ? $input : array();
+
+		$name               = isset( $input['site_name'] ) ? trim( sanitize_text_field( wp_unslash( $input['site_name'] ) ) ) : '';
+		$clean['site_name'] = '' !== $name ? substr( $name, 0, 80 ) : $defaults['site_name'];
+
+		$network = isset( $input['network_name'] ) ? strtolower( trim( sanitize_text_field( wp_unslash( $input['network_name'] ) ) ) ) : '';
+		if ( preg_match( '/^[a-z][a-z0-9_]{2,63}$/', $network ) ) {
+			$clean['network_name'] = $network;
+		} else {
+			$clean['network_name'] = $defaults['network_name'];
+			if ( '' !== $network ) {
+				$errors[] = __( 'The network name may use lowercase letters, digits and underscores, start with a letter, and be 3 to 64 characters long. The default is used instead.', 'agentic-wp' );
+			}
+		}
+
+		$model          = isset( $input['model'] ) ? trim( sanitize_text_field( wp_unslash( $input['model'] ) ) ) : '';
+		$clean['model'] = preg_match( '#^[A-Za-z0-9._:/@-]{1,120}$#', $model ) ? $model : $defaults['model'];
+
+		$router = isset( $input['router'] ) ? esc_url_raw( trim( wp_unslash( $input['router'] ) ), array( 'https', 'http' ) ) : '';
+		if ( '' !== $router && ( 'https' === wp_parse_url( $router, PHP_URL_SCHEME ) || self::is_local_url( $router ) ) ) {
+			$clean['router'] = untrailingslashit( $router );
+		} else {
+			$clean['router'] = $defaults['router'];
+			if ( '' !== $router ) {
+				$errors[] = __( 'The AI router address must start with https://. The default is used instead.', 'agentic-wp' );
+			}
+		}
+
+		$color                  = isset( $input['theme_primary'] ) ? sanitize_hex_color( wp_unslash( $input['theme_primary'] ) ) : '';
+		$clean['theme_primary'] = $color ? $color : $defaults['theme_primary'];
+
+		// WordPress may run this twice on the first save, the second time on clean values,
+		// so the lists arrive as text from the form or as arrays from the first pass.
+		$queries = isset( $input['sample_queries'] ) ? self::lines( $input['sample_queries'], '/\r\n|\r|\n/' ) : array();
+		$queries = array_filter( array_map( 'sanitize_text_field', array_map( 'trim', $queries ) ) );
+		$clean['sample_queries'] = array_slice( array_values( $queries ), 0, 8 );
+
+		$peers = isset( $input['allowed_peers'] ) ? self::lines( $input['allowed_peers'], '/[\r\n,]+/' ) : array();
+		$clean['allowed_peers'] = array();
+		foreach ( array_filter( array_map( 'trim', $peers ) ) as $peer ) {
+			$origin = self::origin( $peer );
+			if ( null === $origin ) {
+				/* translators: %s: the address the owner typed */
+				$errors[] = sprintf( __( '"%s" is not a site address such as https://shop.example. It was left out.', 'agentic-wp' ), $peer );
+				continue;
+			}
+			$clean['allowed_peers'][] = $origin;
+		}
+		$clean['allowed_peers'] = array_values( array_unique( $clean['allowed_peers'] ) );
+
+		$clean['share_reads']   = ! empty( $input['share_reads'] );
+		$clean['show_launcher'] = ! empty( $input['show_launcher'] );
+		return $clean;
+	}
+
+	/**
+	 * Split a text field into lines, or take a list as it is.
+	 *
+	 * @param string|array $value   The posted text, or a list from an earlier pass.
+	 * @param string       $pattern The separator pattern.
+	 * @return string[] The items.
+	 */
+	private static function lines( $value, $pattern ) {
+		if ( is_array( $value ) ) {
+			return array_map( 'strval', $value );
+		}
+		return preg_split( $pattern, (string) wp_unslash( $value ) );
+	}
+
+	/**
+	 * Turn an address into an origin: scheme, host and port, with no path.
+	 *
+	 * @param string $url The address.
+	 * @return string|null The origin, or null when it is not an http(s) address. Plain
+	 *                     http is allowed only for this computer.
+	 */
+	public static function origin( $url ) {
+		$parts = wp_parse_url( trim( $url ) );
+		if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) || ! in_array( $parts['scheme'], array( 'https', 'http' ), true ) ) {
+			return null;
+		}
+		$origin = strtolower( $parts['scheme'] . '://' . $parts['host'] ) . ( isset( $parts['port'] ) ? ':' . (int) $parts['port'] : '' );
+		if ( 'http' === $parts['scheme'] && ! self::is_local_url( $origin ) ) {
+			return null;
+		}
+		return $origin;
+	}
+
+	/**
+	 * Tell whether an address is on this computer, where plain http is allowed.
+	 *
+	 * @param string $url The address.
+	 * @return bool True for localhost, 127.0.0.1 and [::1].
+	 */
+	public static function is_local_url( $url ) {
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		return in_array( $host, array( 'localhost', '127.0.0.1', '[::1]', '::1' ), true );
 	}
 
 	/**
