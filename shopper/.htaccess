@@ -1,0 +1,17 @@
+# Headers for Shop Around on an Apache host (cPanel), as the agentify-website skill asks.
+# Other agent sites may read the public files.
+<FilesMatch "^(agent-manifest\.json|shop_around\.network\.json|links\.json)$">
+  Header set Access-Control-Allow-Origin "*"
+  Header set Cache-Control "no-cache"
+</FilesMatch>
+
+# Browsers run ES modules only when they come as JavaScript.
+AddType text/javascript .js .mjs
+AddType application/json .json
+
+# The runtime's sandbox worker gets its own strict policy.
+<Files "sandbox-worker.js">
+  Header set Content-Security-Policy "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
+</Files>
+
+Options -Indexes

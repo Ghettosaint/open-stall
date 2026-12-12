@@ -3,7 +3,8 @@
 Usage: python dev/build-zips.py
 
 Writes dist/agentic-wp-<version>.zip and dist/agwp-demo-shop-<version>.zip. Each ZIP holds
-one folder named after the plugin, as WordPress expects.
+one folder named after the plugin, as WordPress expects. Also writes dist/shop-around.zip
+with the Shop Around site's files at the top level, to extract into a document root.
 """
 
 import re
@@ -38,10 +39,21 @@ def build(folder: Path, main: str) -> Path:
     return target
 
 
+def build_site(folder: Path, name: str) -> Path:
+    """Zip a static site's files at the top level and return the ZIP's path."""
+    target = DIST / name
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(folder.rglob("*")):
+            if path.is_file():
+                archive.write(path, path.relative_to(folder).as_posix())
+    return target
+
+
 def main() -> None:
     DIST.mkdir(exist_ok=True)
-    for folder, main_file in PLUGINS:
-        target = build(folder, main_file)
+    targets = [build(folder, main_file) for folder, main_file in PLUGINS]
+    targets.append(build_site(ROOT / "shopper", "shop-around.zip"))
+    for target in targets:
         print(f"{target.relative_to(ROOT)}  {target.stat().st_size // 1024} KB")
 
 

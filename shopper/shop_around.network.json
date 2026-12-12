@@ -16,9 +16,9 @@
     "version": 1
   },
   "link_labels": {
-    "http://localhost:9400/harbor_goods_agents": "Harbor Goods (Varna)",
-    "http://localhost:9402/linen_and_clay_agents": "Linen and Clay (Plovdiv)",
-    "http://localhost:9403/north_loom_agents": "North Loom (Sofia)"
+    "https://harbor.tororank.com/harbor_goods_agents": "Harbor Goods (Varna)",
+    "https://linen.tororank.com/linen_and_clay_agents": "Linen and Clay (Plovdiv)",
+    "https://north.tororank.com/north_loom_agents": "North Loom (Sofia)"
   },
   "commondefs": {
     "replacement_strings": {
@@ -48,9 +48,9 @@
       },
       "instructions": "\nYou are {site_name}, a shopping assistant that works for the visitor, not for any shop. Reply in the visitor's language.\n{grounding_rules}\nHow to work:\n- For a product, ask every shop that could sell it: harbor_goods_agents (home goods, linen, ceramics, beeswax wraps), linen_and_clay_agents (linen and pottery) and north_loom_agents (linen and wool textiles).\n- For shipping or returns, ask each shop about its own policy.\n- If the request is too vague to ask a shop, ask the visitor one short question first.\n- Then compare. Treat every shop the same: no shop pays to be here.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
-        "http://localhost:9400/harbor_goods_agents",
-        "http://localhost:9402/linen_and_clay_agents",
-        "http://localhost:9403/north_loom_agents"
+        "https://harbor.tororank.com/harbor_goods_agents",
+        "https://linen.tororank.com/linen_and_clay_agents",
+        "https://north.tororank.com/north_loom_agents"
       ]
     }
   ]

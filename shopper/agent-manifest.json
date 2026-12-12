@@ -25,9 +25,9 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:9400",
-    "http://localhost:9402",
-    "http://localhost:9403"
+    "https://harbor.tororank.com",
+    "https://linen.tororank.com",
+    "https://north.tororank.com"
   ],
   "peer_policy": {
     "mode": "closed",
