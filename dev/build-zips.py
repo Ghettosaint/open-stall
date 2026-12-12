@@ -17,12 +17,16 @@ DIST = ROOT / "dist"
 PLUGINS = [
     (ROOT / "plugin" / "agentic-wp", "agentic-wp.php"),
     (ROOT / "demo-shop" / "agwp-demo-shop", "agwp-demo-shop.php"),
+    (ROOT / "themes" / "agwp-shop", "style.css"),
+    (ROOT / "themes" / "agwp-harbor", "style.css"),
+    (ROOT / "themes" / "agwp-linen", "style.css"),
+    (ROOT / "themes" / "agwp-north", "style.css"),
 ]
 
 
 def version(main_file: Path) -> str:
     """Read the Version header of a plugin's main file."""
-    match = re.search(r"^\s*\*\s*Version:\s*(\S+)", main_file.read_text(encoding="utf-8"), re.M)
+    match = re.search(r"^\s*\*?\s*Version:\s*(\S+)", main_file.read_text(encoding="utf-8"), re.M)
     if not match:
         raise SystemExit(f"No Version header in {main_file}")
     return match.group(1)
