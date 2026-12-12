@@ -1,0 +1,6 @@
+/* Linen and Clay: an arched hero picture, rounded cards and a paper grain. */
+body { background-image: radial-gradient(rgba(43, 29, 22, 0.035) 1px, transparent 1px); background-size: 4px 4px; }
+.agwp-arch img { border-radius: 999px 999px 24px 24px; aspect-ratio: 4 / 5; object-fit: cover; }
+.agwp-values h3 { font-size: var(--wp--preset--font-size--large); margin-bottom: 0.25rem; }
+.woocommerce ul.products li.product a img { border-radius: 18px; }
+.agwp-header { background: color-mix(in srgb, var(--wp--preset--color--base) 90%, transparent); }

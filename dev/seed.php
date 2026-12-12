@@ -13,6 +13,6 @@ update_option( 'permalink_structure', '/%postname%/' );
 update_option( 'woocommerce_onboarding_profile', array( 'skipped' => true ) );
 update_option( 'woocommerce_coming_soon', 'no' );
 
-AGWP_Demo_Shop::seed( $shops[ $shop_id ], true );
+AGWP_Demo_Shop::seed( $shops[ $shop_id ], true, $shop_id );
 
 flush_rewrite_rules();

@@ -50,6 +50,19 @@ export class AssistantPanel {
     if (location.hash === "#assistant") {
       AssistantPanel.open();
     }
+    // Links to #assistant anywhere on the page, such as a theme's "Ask" button, open it too.
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest?.('a[href$="#assistant"]');
+      if (link && new URL(link.href, location.href).pathname === location.pathname) {
+        event.preventDefault();
+        AssistantPanel.open();
+      }
+    });
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#assistant") {
+        AssistantPanel.open();
+      }
+    });
   }
 
   /**

@@ -1,0 +1,110 @@
+[
+  {
+    "name": "harbor/hero",
+    "prompt": "Wide editorial interior photograph of a calm seaside apartment kitchen in Varna, linen towels hanging, stoneware mugs on an oak shelf, open window with soft blurred view of the Black Sea, morning light, muted sand and sea blue palette, no people, no text",
+    "width": 1536,
+    "height": 864
+  },
+  {
+    "name": "harbor/linen-hand-towel-natural",
+    "prompt": "Professional e-commerce product photograph for a coastal Varna home goods shop: Linen hand towel, natural (Stonewashed linen, 50 x 70 cm.), on a pale weathered oak table by a window, soft diffused morning light, muted coastal palette of sand, warm white and faint sea blue, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "harbor/linen-bath-towel-sage",
+    "prompt": "Professional e-commerce product photograph for a coastal Varna home goods shop: Linen bath towel, sage (Stonewashed linen, 70 x 140 cm.), on a pale weathered oak table by a window, soft diffused morning light, muted coastal palette of sand, warm white and faint sea blue, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "harbor/stoneware-mug-350-ml",
+    "prompt": "Professional e-commerce product photograph for a coastal Varna home goods shop: Stoneware mug, 350 ml (Hand-thrown stoneware with a matte glaze.), on a pale weathered oak table by a window, soft diffused morning light, muted coastal palette of sand, warm white and faint sea blue, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "harbor/beeswax-wraps-set-of-3",
+    "prompt": "Professional e-commerce product photograph for a coastal Varna home goods shop: Beeswax wraps, set of 3 (Small, medium and large. Organic cotton and beeswax.), on a pale weathered oak table by a window, soft diffused morning light, muted coastal palette of sand, warm white and faint sea blue, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "harbor/linen-napkins-set-of-4",
+    "prompt": "Professional e-commerce product photograph for a coastal Varna home goods shop: Linen napkins, set of 4 (Stonewashed linen, 45 x 45 cm.), on a pale weathered oak table by a window, soft diffused morning light, muted coastal palette of sand, warm white and faint sea blue, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "linen-clay/hero",
+    "prompt": "Wide editorial photograph of a small pottery and weaving studio, wooden loom with natural linen, shelves of speckled stoneware bowls and mugs, warm afternoon sun through dusty windows, terracotta and oat palette, no people, no text",
+    "width": 1536,
+    "height": 864
+  },
+  {
+    "name": "linen-clay/linen-hand-towel-oat",
+    "prompt": "Professional e-commerce product photograph for a small linen and pottery studio in Plovdiv: Linen hand towel, oat (Washed linen, 45 x 65 cm.), on a rough plaster shelf in a sunlit pottery studio, warm late afternoon light, earthy palette of terracotta, oat, clay and olive, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "linen-clay/linen-tea-towel-striped",
+    "prompt": "Professional e-commerce product photograph for a small linen and pottery studio in Plovdiv: Linen tea towel, striped (Washed linen, 50 x 70 cm.), on a rough plaster shelf in a sunlit pottery studio, warm late afternoon light, earthy palette of terracotta, oat, clay and olive, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "linen-clay/speckled-stoneware-mug-300-ml",
+    "prompt": "Professional e-commerce product photograph for a small linen and pottery studio in Plovdiv: Speckled stoneware mug, 300 ml (Wheel-thrown, dishwasher safe.), on a rough plaster shelf in a sunlit pottery studio, warm late afternoon light, earthy palette of terracotta, oat, clay and olive, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "linen-clay/stoneware-bowl-15-cm",
+    "prompt": "Professional e-commerce product photograph for a small linen and pottery studio in Plovdiv: Stoneware bowl, 15 cm (Wheel-thrown, speckled glaze.), on a rough plaster shelf in a sunlit pottery studio, warm late afternoon light, earthy palette of terracotta, oat, clay and olive, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "linen-clay/linen-napkins-set-of-4",
+    "prompt": "Professional e-commerce product photograph for a small linen and pottery studio in Plovdiv: Linen napkins, set of 4 (Washed linen, 40 x 40 cm.), on a rough plaster shelf in a sunlit pottery studio, warm late afternoon light, earthy palette of terracotta, oat, clay and olive, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "north-loom/hero",
+    "prompt": "Wide minimal editorial photograph of a Scandinavian style bedroom, neatly folded white and grey linen and a grey wool throw on a low bed, white walls, cool daylight, strong negative space, monochrome palette, no people, no text",
+    "width": 1536,
+    "height": 864
+  },
+  {
+    "name": "north-loom/waffle-linen-hand-towel",
+    "prompt": "Professional e-commerce product photograph for a Nordic minimal textile shop in Sofia: Waffle linen hand towel (Waffle-weave linen, 50 x 70 cm.), on a clean light grey concrete surface against a white wall, cool even daylight, monochrome palette of white, stone grey and charcoal, lots of negative space, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "north-loom/linen-bath-towel-white",
+    "prompt": "Professional e-commerce product photograph for a Nordic minimal textile shop in Sofia: Linen bath towel, white (Flat linen, 70 x 140 cm.), on a clean light grey concrete surface against a white wall, cool even daylight, monochrome palette of white, stone grey and charcoal, lots of negative space, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "north-loom/linen-napkins-set-of-6",
+    "prompt": "Professional e-commerce product photograph for a Nordic minimal textile shop in Sofia: Linen napkins, set of 6 (Flat linen, 45 x 45 cm.), on a clean light grey concrete surface against a white wall, cool even daylight, monochrome palette of white, stone grey and charcoal, lots of negative space, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "north-loom/wool-throw-grey",
+    "prompt": "Professional e-commerce product photograph for a Nordic minimal textile shop in Sofia: Wool throw, grey (Lambswool, 130 x 180 cm.), on a clean light grey concrete surface against a white wall, cool even daylight, monochrome palette of white, stone grey and charcoal, lots of negative space, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  },
+  {
+    "name": "north-loom/beeswax-wraps-set-of-5",
+    "prompt": "Professional e-commerce product photograph for a Nordic minimal textile shop in Sofia: Beeswax wraps, set of 5 (Five sizes. Organic cotton and beeswax.), on a clean light grey concrete surface against a white wall, cool even daylight, monochrome palette of white, stone grey and charcoal, lots of negative space, shallow depth of field, minimal styling, high detail of the material, editorial catalog look, no text, no logo, no people",
+    "width": 1024,
+    "height": 1280
+  }
+]

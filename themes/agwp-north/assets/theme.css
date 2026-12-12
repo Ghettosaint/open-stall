@@ -1,0 +1,11 @@
+/* North Loom: one grotesk, giant type, thin rules, no rounding. */
+.agwp-giant { font-size: clamp(3.25rem, 11vw, 10rem); line-height: 0.92; letter-spacing: -0.05em; font-weight: 500; }
+.agwp-hero-image img { aspect-ratio: 21 / 9; object-fit: cover; width: 100%; }
+.agwp-rule { border-bottom: 1px solid var(--wp--preset--color--contrast); padding-bottom: 1rem; margin-bottom: 2rem; }
+.agwp-facts { list-style: none; padding: 0; margin: 0; }
+.agwp-facts li { display: flex; gap: 1.5rem; align-items: baseline; padding: 1.25rem 0; border-top: 1px solid var(--wp--preset--color--line); font-size: var(--wp--preset--font-size--large); }
+.agwp-facts li:last-child { border-bottom: 1px solid var(--wp--preset--color--line); }
+.agwp-facts strong { min-width: 7ch; font-weight: 500; letter-spacing: -0.02em; }
+.woocommerce ul.products li.product .woocommerce-loop-product__title { font-weight: 500; letter-spacing: -0.01em; }
+.woocommerce ul.products li.product .button { background: transparent; color: var(--wp--preset--color--contrast); border: 1px solid currentColor; }
+.wp-element-button:hover { opacity: 0.85; }

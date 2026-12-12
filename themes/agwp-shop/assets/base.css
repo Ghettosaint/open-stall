@@ -1,0 +1,71 @@
+/* Rules theme.json cannot say. Colors and fonts come from each shop's child theme. */
+
+:root { --agwp-ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img { height: auto; }
+
+/* A clear focus ring on every control, for keyboard users. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--wp--preset--color--contrast);
+  outline-offset: 3px;
+}
+
+/* Header: stays on top while scrolling, with a thin line under it. */
+.agwp-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--wp--preset--color--base) 92%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--wp--preset--color--line);
+}
+.admin-bar .agwp-header { top: var(--wp-admin--admin-bar--height, 0px); }
+
+/* Eyebrow text above headings. */
+.agwp-eyebrow {
+  font-size: var(--wp--preset--font-size--small);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Product grids from the [products] shortcode. */
+.woocommerce ul.products { display: grid; gap: clamp(1.25rem, 3vw, 2.5rem); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin: 0; }
+.woocommerce ul.products::before, .woocommerce ul.products::after { display: none; }
+.woocommerce ul.products li.product { width: auto !important; margin: 0 !important; float: none !important; }
+.woocommerce ul.products li.product a img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  margin-bottom: 0.9rem;
+  background: var(--wp--preset--color--surface);
+  transition: transform 0.6s var(--agwp-ease);
+}
+.woocommerce ul.products li.product a:hover img { transform: scale(1.02); }
+.woocommerce ul.products li.product .woocommerce-loop-product__title { font-size: var(--wp--preset--font-size--medium); font-weight: 500; padding: 0; }
+.woocommerce ul.products li.product .price { color: var(--wp--preset--color--muted); font-size: var(--wp--preset--font-size--small); }
+.woocommerce ul.products li.product .button { margin-top: 0.75rem; }
+.woocommerce span.onsale { background: var(--wp--preset--color--accent); color: var(--wp--preset--color--accent-contrast); border-radius: 0; min-height: 0; min-width: 0; line-height: 1; padding: 0.45rem 0.6rem; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Footer links without bullets. */
+.agwp-footer-links { list-style: none; padding: 0; margin: 0; }
+
+/* The demo notice in the footer. */
+.agwp-demo-notice { font-size: 0.8125rem; color: var(--wp--preset--color--muted); max-width: 60ch; }
+
+/* The "Ask" assistant button of Agentic WP, in the shop's colors. */
+.agwp-launcher { font-family: inherit; }
+
+/* Cover images stay a sensible height on very tall screens, where full-page screenshots
+   of design awards are taken. Sections never start hidden for the same reason. */
+.wp-block-cover.alignfull { min-height: min(88vh, 860px) !important; }
+
+/* Visitors who ask for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

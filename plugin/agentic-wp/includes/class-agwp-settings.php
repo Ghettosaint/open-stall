@@ -68,7 +68,7 @@ class AGWP_Settings {
 			'network_name'   => self::network_slug( $name ),
 			'model'          => self::DEFAULT_MODEL,
 			'router'         => self::DEFAULT_ROUTER,
-			'theme_primary'  => '#2f5bea',
+			'theme_primary'  => self::theme_accent(),
 			'allowed_peers'  => array(),
 			'sample_queries' => array(),
 			// Let other agent sites search this site's public articles, pages and products.
@@ -76,6 +76,26 @@ class AGWP_Settings {
 			// Show the "Ask <site>" button on the site's pages.
 			'show_launcher'  => true,
 		);
+	}
+
+	/**
+	 * Return the active theme's accent color, so the assistant button matches the site.
+	 * Block themes name it "accent" or "primary" in theme.json.
+	 *
+	 * @return string A hex color.
+	 */
+	public static function theme_accent() {
+		if ( function_exists( 'wp_get_global_settings' ) && did_action( 'after_setup_theme' ) ) {
+			$palette = wp_get_global_settings( array( 'color', 'palette', 'theme' ) );
+			foreach ( array( 'accent', 'primary' ) as $slug ) {
+				foreach ( (array) $palette as $color ) {
+					if ( isset( $color['slug'], $color['color'] ) && $slug === $color['slug'] && sanitize_hex_color( $color['color'] ) ) {
+						return $color['color'];
+					}
+				}
+			}
+		}
+		return '#2f5bea';
 	}
 
 	/**

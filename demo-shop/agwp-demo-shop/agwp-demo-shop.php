@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Agentic WP Demo Shop
  * Description:       Fills a WooCommerce site with one of three made-up test shops (articles, pages and products) for trying Agentic WP. Remove it when you are done.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -70,7 +70,7 @@ class AGWP_Demo_Shop {
 		<?php if ( ! class_exists( 'WooCommerce' ) ) : ?>
 	<div class="notice notice-warning"><p><?php esc_html_e( 'WooCommerce is not active, so no products will be created. Activate WooCommerce first.', 'agwp-demo-shop' ); ?></p></div>
 		<?php endif; ?>
-	<p><?php esc_html_e( 'Creates the articles, pages (About us, Shipping and returns, Contact) and products of one made-up shop. Run it once per site. Items with the same title are skipped, so running it again adds nothing twice.', 'agwp-demo-shop' ); ?></p>
+	<p><?php esc_html_e( 'Creates the articles, pages (About us, Shipping and returns, Contact) and products of one made-up shop, with product photos. Items with the same title are skipped and products that have a photo keep it, so running it again only adds what is missing.', 'agwp-demo-shop' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="agwp_demo_shop">
 		<?php wp_nonce_field( 'agwp_demo_shop' ); ?>
@@ -107,9 +107,9 @@ class AGWP_Demo_Shop {
 		if ( ! isset( $shops[ $id ] ) ) {
 			wp_die( esc_html__( 'Unknown shop.', 'agwp-demo-shop' ), 400 );
 		}
-		$counts = self::seed( $shops[ $id ], ! empty( $_POST['set_title'] ) );
-		/* translators: 1: shop name, 2: articles, 3: pages, 4: products */
-		$message = sprintf( __( '%1$s: created %2$d articles, %3$d pages and %4$d products.', 'agwp-demo-shop' ), $shops[ $id ]['name'], $counts['posts'], $counts['pages'], $counts['products'] );
+		$counts = self::seed( $shops[ $id ], ! empty( $_POST['set_title'] ), $id );
+		/* translators: 1: shop name, 2: articles, 3: pages, 4: products, 5: photos */
+		$message = sprintf( __( '%1$s: created %2$d articles, %3$d pages and %4$d products, and added %5$d product photos.', 'agwp-demo-shop' ), $shops[ $id ]['name'], $counts['posts'], $counts['pages'], $counts['products'], $counts['photos'] );
 		wp_safe_redirect( add_query_arg( array( 'page' => self::PAGE, 'created' => rawurlencode( $message ) ), admin_url( 'tools.php' ) ) );
 		exit;
 	}
@@ -117,15 +117,17 @@ class AGWP_Demo_Shop {
 	/**
 	 * Create one shop's content. Items whose title already exists are skipped.
 	 *
-	 * @param array $shop      The shop from data.php.
-	 * @param bool  $set_title Whether to set the site title and store settings.
-	 * @return array How many articles, pages and products were created.
+	 * @param array  $shop      The shop from data.php.
+	 * @param bool   $set_title Whether to set the site title and store settings.
+	 * @param string $shop_id   The shop's id in data.php, which names its photos folder.
+	 * @return array How many articles, pages, products and photos were created.
 	 */
-	public static function seed( $shop, $set_title ) {
+	public static function seed( $shop, $set_title, $shop_id = '' ) {
 		$counts = array(
 			'posts'    => 0,
 			'pages'    => 0,
 			'products' => 0,
+			'photos'   => 0,
 		);
 		if ( $set_title ) {
 			update_option( 'blogname', $shop['name'] );
@@ -169,7 +171,71 @@ class AGWP_Demo_Shop {
 				++$counts['products'];
 			}
 		}
+		if ( '' !== $shop_id ) {
+			$counts['photos'] = self::attach_photos( $shop_id, $shop );
+		}
 		return $counts;
+	}
+
+	/**
+	 * Give each product that has no image its photo from photos/<shop>/<slug>.webp. A
+	 * product that already has an image keeps it, so running this again adds nothing.
+	 *
+	 * @param string $shop_id The shop's id.
+	 * @param array  $shop    The shop from data.php.
+	 * @return int How many photos were added.
+	 */
+	public static function attach_photos( $shop_id, $shop ) {
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			return 0;
+		}
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$added = 0;
+		foreach ( $shop['products'] as $p ) {
+			$slug = sanitize_title( $p[0] );
+			$file = __DIR__ . '/photos/' . sanitize_key( $shop_id ) . '/' . $slug . '.webp';
+			if ( ! file_exists( $file ) ) {
+				continue;
+			}
+			$ids = get_posts(
+				array(
+					'post_type'      => 'product',
+					'post_status'    => 'publish',
+					'title'          => $p[0],
+					'posts_per_page' => 1,
+					'fields'         => 'ids',
+				)
+			);
+			$product = $ids ? wc_get_product( $ids[0] ) : null;
+			if ( ! $product || $product->get_image_id() ) {
+				continue;
+			}
+			// media_handle_sideload moves the file, so give it a copy.
+			$tmp = wp_tempnam( $slug . '.webp' );
+			if ( ! $tmp || ! copy( $file, $tmp ) ) {
+				continue;
+			}
+			$attachment = media_handle_sideload(
+				array(
+					'name'     => $slug . '.webp',
+					'tmp_name' => $tmp,
+				),
+				$product->get_id(),
+				$p[0]
+			);
+			if ( is_wp_error( $attachment ) ) {
+				wp_delete_file( $tmp );
+				continue;
+			}
+			update_post_meta( $attachment, '_wp_attachment_image_alt', $p[0] . ': ' . rtrim( $p[4], '.' ) );
+			update_post_meta( $attachment, self::META, 1 );
+			$product->set_image_id( $attachment );
+			$product->save();
+			++$added;
+		}
+		return $added;
 	}
 
 	/**

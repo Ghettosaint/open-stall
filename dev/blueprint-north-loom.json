@@ -35,6 +35,10 @@
       "pluginPath": "agwp-demo-shop/agwp-demo-shop.php"
     },
     {
+      "step": "activateTheme",
+      "themeFolderName": "agwp-north"
+    },
+    {
       "step": "runPHP",
       "code": "<?php define('AGWP_DEV_SHOP', 'north-loom'); require '/wordpress/wp-load.php'; require '/wordpress/wp-content/agwp-dev/seed.php';"
     }
