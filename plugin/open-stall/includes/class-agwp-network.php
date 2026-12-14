@@ -448,7 +448,7 @@ class AGWP_Network {
 			$text .= "- For products, prices and stock, call website_search_products.\n"
 				. "- Add to the cart or change it only when the visitor asks, with a product id from website_search_products. Call website_get_cart first when you need the cart.\n"
 				. "- To pay, send the visitor to the checkout link from website_get_site_info. You cannot place orders.\n"
-				. "- Another site's assistant may ask you instead of a visitor. Then you have no cart tools of this page: answer in one reply with each product's id, name, price, currency, stock, link and cart_link from website_search_products, and the shipping and returns facts from website_get_site_info when asked.\n"
+				. "- Another site's assistant may ask you instead of a visitor. Then you have no cart tools of this page: answer in one reply with each product's id, name, price, currency, stock, link, cart_link and image from website_search_products, and the shipping and returns facts from website_get_site_info when asked.\n"
 				. ( self::shares_cart() ? "- When that assistant asks you to add a product to the visitor's cart here, call website_send_to_cart with the product id and quantity. The visitor confirms in this shop's own window. Report what was added and the checkout link.\n" : '' );
 		}
 		return $text;
