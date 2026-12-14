@@ -103,3 +103,9 @@ img { height: auto; }
 .woocommerce div.product .woocommerce-tabs ul.tabs li.active { border-bottom: 2px solid var(--wp--preset--color--contrast); }
 .woocommerce div.product .woocommerce-tabs ul.tabs::before, .woocommerce div.product .woocommerce-tabs ul.tabs li::before, .woocommerce div.product .woocommerce-tabs ul.tabs li::after { display: none; }
 .woocommerce .woocommerce-tabs .panel { max-width: 70ch; }
+
+/* The old price of a product on sale stays readable: WooCommerce fades it to half. */
+.woocommerce .price del, .wc-block-components-product-price del { opacity: 1; color: var(--wp--preset--color--muted); }
+.woocommerce .price ins { text-decoration: none; color: var(--wp--preset--color--contrast); }
+/* The cart link in the header. */
+.agwp-cart-link a { font-weight: 600; }

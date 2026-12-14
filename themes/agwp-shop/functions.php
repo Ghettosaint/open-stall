@@ -76,10 +76,67 @@ function agwp_shop_preload_hero() {
 	}
 	$hero = get_stylesheet_directory() . '/assets/images/hero.webp';
 	if ( file_exists( $hero ) ) {
-		echo '<link rel="preload" as="image" href="' . esc_url( get_stylesheet_directory_uri() . '/assets/images/hero.webp' ) . '" fetchpriority="high">' . "\n";
+		$srcset = agwp_shop_hero_srcset();
+		echo '<link rel="preload" as="image" href="' . esc_url( agwp_shop_asset( 'images/hero.webp' ) ) . '"' . ( $srcset ? ' imagesrcset="' . esc_attr( $srcset ) . '" imagesizes="100vw"' : '' ) . ' fetchpriority="high">' . "\n";
 	}
 }
 add_action( 'wp_head', 'agwp_shop_preload_hero', 2 );
+
+/**
+ * The hero's srcset: a 960 px copy for phones and the full 1920 px one.
+ *
+ * @return string The srcset, or "" when the small copy is missing.
+ */
+function agwp_shop_hero_srcset() {
+	if ( ! file_exists( get_stylesheet_directory() . '/assets/images/hero-960.webp' ) ) {
+		return '';
+	}
+	return agwp_shop_asset( 'images/hero-960.webp' ) . ' 960w, ' . agwp_shop_asset( 'images/hero.webp' ) . ' 1920w';
+}
+
+/**
+ * A meta description for search results and link previews, unless an SEO plugin writes
+ * one: the tagline on the home page, the short description on a product, the excerpt
+ * elsewhere.
+ */
+function agwp_shop_meta_description() {
+	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) ) {
+		return;
+	}
+	$text = '';
+	if ( is_front_page() || is_home() ) {
+		$text = get_bloginfo( 'name' ) . ': ' . get_bloginfo( 'description' ) . '.';
+	} elseif ( function_exists( 'is_product' ) && is_product() ) {
+		$product = wc_get_product( get_queried_object_id() );
+		$text    = $product ? $product->get_short_description() : '';
+	} elseif ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) ) {
+		/* translators: %s: site name */
+		$text = sprintf( __( 'All products from %s.', 'agwp-shop' ), get_bloginfo( 'name' ) ) . ' ' . get_bloginfo( 'description' ) . '.';
+	} elseif ( is_singular() ) {
+		$text = get_the_excerpt( get_queried_object_id() );
+	}
+	$text = trim( wp_strip_all_tags( $text ) );
+	if ( '' !== $text ) {
+		echo '<meta name="description" content="' . esc_attr( wp_html_excerpt( $text, 160, '…' ) ) . '">' . "\n";
+	}
+}
+add_action( 'wp_head', 'agwp_shop_meta_description', 1 );
+
+/**
+ * Say "Sold out" on the button of a product that cannot be bought now, instead of the
+ * generic "Read more", which search checks flag as unclear link text.
+ *
+ * @param string     $text    The button text.
+ * @param WC_Product $product The product.
+ * @return string The text.
+ */
+function agwp_shop_sold_out_text( $text, $product ) {
+	if ( $product && ! $product->is_in_stock() ) {
+		return __( 'Sold out', 'agwp-shop' );
+	}
+	return $text;
+}
+add_filter( 'woocommerce_product_add_to_cart_text', 'agwp_shop_sold_out_text', 10, 2 );
 
 /**
  * Read a color from the theme's palette, the child's over the parent's.
@@ -141,3 +198,16 @@ function agwp_shop_thumbnail_size( $size ) {
 	return $size;
 }
 add_filter( 'woocommerce_get_image_size_thumbnail', 'agwp_shop_thumbnail_size' );
+
+/**
+ * Keep WooCommerce from adding its Mini-Cart after the header menu. Its hidden drawer
+ * holds a focusable button inside aria-hidden, which accessibility checks flag; the
+ * header has a plain Cart link instead.
+ *
+ * @param string[] $hooked The block types to insert.
+ * @return string[] The block types.
+ */
+function agwp_shop_no_mini_cart( $hooked ) {
+	return array_values( array_diff( (array) $hooked, array( 'woocommerce/mini-cart' ) ) );
+}
+add_filter( 'hooked_block_types', 'agwp_shop_no_mini_cart', 20 );

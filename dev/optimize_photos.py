@@ -47,6 +47,7 @@ def main() -> None:
         if name == "hero":
             target = theme / "hero.webp"
             save_webp(original, target, (1920, 1080), 78)
+            save_webp(original, theme / "hero-960.webp", (960, 540), 76)
         else:
             target = PHOTOS / shop / f"{name}.webp"
             save_webp(original, target, (1000, 1250), 80)

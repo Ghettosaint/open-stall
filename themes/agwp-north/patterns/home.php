@@ -42,7 +42,7 @@ $story = esc_url( agwp_shop_asset( 'images/story.webp' ) );
 <!-- /wp:group -->
 
 <!-- wp:image {"align":"full","sizeSlug":"full","linkDestination":"none","className":"agwp-hero-image"} -->
-<figure class="wp-block-image alignfull size-full agwp-hero-image"><img src="<?php echo $hero; ?>" alt="A calm Scandinavian bedroom with folded white and grey linen and a grey wool throw on a low bed" fetchpriority="high" width="1536" height="864"/></figure>
+<figure class="wp-block-image alignfull size-full agwp-hero-image"><img src="<?php echo $hero; ?>" alt="A calm Scandinavian bedroom with folded white and grey linen and a grey wool throw on a low bed" srcset="<?php echo esc_attr( agwp_shop_hero_srcset() ); ?>" sizes="100vw" fetchpriority="high" width="1920" height="1080"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:group {"align":"full","className":"agwp-reveal","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained","contentSize":"1240px"}} -->

@@ -43,7 +43,7 @@ $about = esc_url( home_url( '/about-us/' ) );
 <!-- wp:column {"verticalAlignment":"center"} -->
 <div class="wp-block-column is-vertically-aligned-center">
 <!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"agwp-arch"} -->
-<figure class="wp-block-image size-full agwp-arch"><img src="<?php echo $hero; ?>" alt="A small weaving and pottery studio with a wooden loom and shelves of speckled stoneware in warm afternoon light" fetchpriority="high" width="1536" height="864"/></figure>
+<figure class="wp-block-image size-full agwp-arch"><img src="<?php echo $hero; ?>" alt="A small weaving and pottery studio with a wooden loom and shelves of speckled stoneware in warm afternoon light" srcset="<?php echo esc_attr( agwp_shop_hero_srcset() ); ?>" sizes="(max-width: 781px) 100vw, 56vw" fetchpriority="high" width="1920" height="1080"/></figure>
 <!-- /wp:image -->
 </div>
 <!-- /wp:column -->
@@ -58,8 +58,8 @@ $about = esc_url( home_url( '/about-us/' ) );
 <div class="wp-block-columns alignwide agwp-values">
 <!-- wp:column -->
 <div class="wp-block-column">
-<!-- wp:heading {"level":3} -->
-<h3 class="wp-block-heading">Woven here</h3>
+<!-- wp:heading {"fontSize":"large"} -->
+<h2 class="wp-block-heading has-large-font-size">Woven here</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph {"textColor":"muted"} -->
 <p class="has-muted-color has-text-color">Washed linen from our own loom, in small runs.</p>
@@ -68,8 +68,8 @@ $about = esc_url( home_url( '/about-us/' ) );
 <!-- /wp:column -->
 <!-- wp:column -->
 <div class="wp-block-column">
-<!-- wp:heading {"level":3} -->
-<h3 class="wp-block-heading">Fired at 1240°</h3>
+<!-- wp:heading {"fontSize":"large"} -->
+<h2 class="wp-block-heading has-large-font-size">Fired at 1240°</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph {"textColor":"muted"} -->
 <p class="has-muted-color has-text-color">Speckled stoneware, safe in the dishwasher and the microwave.</p>
@@ -78,8 +78,8 @@ $about = esc_url( home_url( '/about-us/' ) );
 <!-- /wp:column -->
 <!-- wp:column -->
 <div class="wp-block-column">
-<!-- wp:heading {"level":3} -->
-<h3 class="wp-block-heading">Free over $40</h3>
+<!-- wp:heading {"fontSize":"large"} -->
+<h2 class="wp-block-heading has-large-font-size">Free over $40</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph {"textColor":"muted"} -->
 <p class="has-muted-color has-text-color">EU delivery in 3 to 5 working days, $5 below that.</p>
