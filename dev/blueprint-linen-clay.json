@@ -28,7 +28,7 @@
     },
     {
       "step": "activatePlugin",
-      "pluginPath": "agentic-wp/agentic-wp.php"
+      "pluginPath": "open-stall/open-stall.php"
     },
     {
       "step": "activatePlugin",

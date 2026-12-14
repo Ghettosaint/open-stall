@@ -137,7 +137,7 @@ class AGWP_Settings {
 		} else {
 			$clean['network_name'] = $defaults['network_name'];
 			if ( '' !== $network ) {
-				$errors[] = __( 'The network name may use lowercase letters, digits and underscores, start with a letter, and be 3 to 64 characters long. The default is used instead.', 'agentic-wp' );
+				$errors[] = __( 'The network name may use lowercase letters, digits and underscores, start with a letter, and be 3 to 64 characters long. The default is used instead.', 'open-stall' );
 			}
 		}
 
@@ -150,7 +150,7 @@ class AGWP_Settings {
 		} else {
 			$clean['router'] = $defaults['router'];
 			if ( '' !== $router ) {
-				$errors[] = __( 'The AI router address must start with https://. The default is used instead.', 'agentic-wp' );
+				$errors[] = __( 'The AI router address must start with https://. The default is used instead.', 'open-stall' );
 			}
 		}
 
@@ -169,7 +169,7 @@ class AGWP_Settings {
 			$origin = self::origin( $peer );
 			if ( null === $origin ) {
 				/* translators: %s: the address the owner typed */
-				$errors[] = sprintf( __( '"%s" is not a site address such as https://shop.example. It was left out.', 'agentic-wp' ), $peer );
+				$errors[] = sprintf( __( '"%s" is not a site address such as https://shop.example. It was left out.', 'open-stall' ), $peer );
 				continue;
 			}
 			$clean['allowed_peers'][] = $origin;

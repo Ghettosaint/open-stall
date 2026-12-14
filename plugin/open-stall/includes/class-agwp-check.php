@@ -33,27 +33,27 @@ class AGWP_Check {
 		$items[] = self::https( $home );
 
 		$manifest = self::fetch( $home . 'agent-manifest.json' );
-		$items[]  = self::json_file( __( 'Manifest', 'agentic-wp' ), $manifest, true );
+		$items[]  = self::json_file( __( 'Manifest', 'open-stall' ), $manifest, true );
 		if ( is_array( $manifest['json'] ) ) {
 			$listed  = isset( $manifest['json']['networks'][0]['name'] ) ? $manifest['json']['networks'][0]['name'] : '';
 			$items[] = $listed === $name
-				? self::item( 'ok', __( 'Network name', 'agentic-wp' ), sprintf( /* translators: %s: network name */ __( 'The manifest lists the network %s.', 'agentic-wp' ), $name ) )
-				: self::item( 'fail', __( 'Network name', 'agentic-wp' ), __( 'The manifest names another network. A cache plugin may be serving an old copy: empty its cache and run the check again.', 'agentic-wp' ) );
+				? self::item( 'ok', __( 'Network name', 'open-stall' ), sprintf( /* translators: %s: network name */ __( 'The manifest lists the network %s.', 'open-stall' ), $name ) )
+				: self::item( 'fail', __( 'Network name', 'open-stall' ), __( 'The manifest names another network. A cache plugin may be serving an old copy: empty its cache and run the check again.', 'open-stall' ) );
 		}
 		$items[] = self::speed( $manifest );
 
 		$network = self::fetch( $home . $name . '.network.json' );
-		$items[] = self::json_file( __( 'Network', 'agentic-wp' ), $network, true );
+		$items[] = self::json_file( __( 'Network', 'open-stall' ), $network, true );
 		if ( is_array( $network['json'] ) && empty( $network['json']['tools'] ) ) {
-			$items[] = self::item( 'fail', __( 'Network agents', 'agentic-wp' ), __( 'The network file has no agents. Deactivate and activate the plugin, then run the check again.', 'agentic-wp' ) );
+			$items[] = self::item( 'fail', __( 'Network agents', 'open-stall' ), __( 'The network file has no agents. Deactivate and activate the plugin, then run the check again.', 'open-stall' ) );
 		}
 
 		$items[] = self::json_file( 'links.json', self::fetch( $home . 'links.json' ), true );
 		$items[] = self::bridge( self::fetch( $home . 'bridge/action-bridge.html' ) );
-		$items[] = self::json_file( __( 'Bridge manifest', 'agentic-wp' ), self::fetch( $home . 'bridge/agent-manifest.json' ), false );
-		$items[] = self::script( AGWP_URL . 'runtime/index.js', __( 'Assistant scripts', 'agentic-wp' ) );
-		$items[] = self::script( AGWP_URL . 'runtime/generated/graph.gen.js', __( 'Assistant scripts in subfolders', 'agentic-wp' ) );
-		$items[] = self::script( AGWP_URL . 'assets/site-actions.js', __( 'Site actions', 'agentic-wp' ) );
+		$items[] = self::json_file( __( 'Bridge manifest', 'open-stall' ), self::fetch( $home . 'bridge/agent-manifest.json' ), false );
+		$items[] = self::script( AGWP_URL . 'runtime/index.js', __( 'Assistant scripts', 'open-stall' ) );
+		$items[] = self::script( AGWP_URL . 'runtime/generated/graph.gen.js', __( 'Assistant scripts in subfolders', 'open-stall' ) );
+		$items[] = self::script( AGWP_URL . 'assets/site-actions.js', __( 'Site actions', 'open-stall' ) );
 
 		return array(
 			'time'  => time(),
@@ -111,14 +111,14 @@ class AGWP_Check {
 	 * @return array The item.
 	 */
 	private static function https( $home ) {
-		$label = __( 'HTTPS', 'agentic-wp' );
+		$label = __( 'HTTPS', 'open-stall' );
 		if ( 'https' === wp_parse_url( $home, PHP_URL_SCHEME ) ) {
-			return self::item( 'ok', $label, __( 'The site uses https.', 'agentic-wp' ) );
+			return self::item( 'ok', $label, __( 'The site uses https.', 'open-stall' ) );
 		}
 		if ( AGWP_Settings::is_local_url( $home ) ) {
-			return self::item( 'warn', $label, __( 'This is a site on your own computer. Other sites on the web cannot reach it; use https on a public address.', 'agentic-wp' ) );
+			return self::item( 'warn', $label, __( 'This is a site on your own computer. Other sites on the web cannot reach it; use https on a public address.', 'open-stall' ) );
 		}
-		return self::item( 'fail', $label, __( 'Other agent sites only call sites on https. Turn on an SSL certificate in your hosting panel and change the site address to https:// in Settings > General.', 'agentic-wp' ) );
+		return self::item( 'fail', $label, __( 'Other agent sites only call sites on https. Turn on an SSL certificate in your hosting panel and change the site address to https:// in Settings > General.', 'open-stall' ) );
 	}
 
 	/**
@@ -135,12 +135,12 @@ class AGWP_Check {
 			return self::item( 'fail', $label, $problem );
 		}
 		if ( ! is_array( $reply['json'] ) ) {
-			return self::item( 'fail', $label, __( 'The file is not valid JSON. Another plugin or the theme may print text into it; turn off debug output (WP_DEBUG_DISPLAY) and try again.', 'agentic-wp' ) );
+			return self::item( 'fail', $label, __( 'The file is not valid JSON. Another plugin or the theme may print text into it; turn off debug output (WP_DEBUG_DISPLAY) and try again.', 'open-stall' ) );
 		}
 		if ( $cors && '*' !== self::header( $reply, 'access-control-allow-origin' ) ) {
-			return self::item( 'fail', $label, __( 'Other sites are not allowed to read this file (no Access-Control-Allow-Origin: * header). A cache or security plugin, or the server, removed it. Exclude this address from page caching.', 'agentic-wp' ) );
+			return self::item( 'fail', $label, __( 'Other sites are not allowed to read this file (no Access-Control-Allow-Origin: * header). A cache or security plugin, or the server, removed it. Exclude this address from page caching.', 'open-stall' ) );
 		}
-		return self::item( 'ok', $label, sprintf( /* translators: %s: address */ __( '%s loads, and other sites can read it.', 'agentic-wp' ), $reply['url'] ) );
+		return self::item( 'ok', $label, sprintf( /* translators: %s: address */ __( '%s loads, and other sites can read it.', 'open-stall' ), $reply['url'] ) );
 	}
 
 	/**
@@ -150,7 +150,7 @@ class AGWP_Check {
 	 * @return array The item.
 	 */
 	private static function bridge( $reply ) {
-		$label   = __( 'Bridge page', 'agentic-wp' );
+		$label   = __( 'Bridge page', 'open-stall' );
 		$problem = self::reply_problem( $reply );
 		if ( $problem ) {
 			return self::item( 'fail', $label, $problem );
@@ -158,12 +158,12 @@ class AGWP_Check {
 		$frame = strtolower( self::header( $reply, 'x-frame-options' ) );
 		$csp   = strtolower( self::header( $reply, 'content-security-policy' ) );
 		if ( '' !== $frame || false !== strpos( $csp, 'frame-ancestors' ) ) {
-			return self::item( 'fail', $label, __( 'The server or a security plugin forbids other sites to load this page in a frame (X-Frame-Options or frame-ancestors). Allow framing for the /bridge/ address only.', 'agentic-wp' ) );
+			return self::item( 'fail', $label, __( 'The server or a security plugin forbids other sites to load this page in a frame (X-Frame-Options or frame-ancestors). Allow framing for the /bridge/ address only.', 'open-stall' ) );
 		}
 		if ( false === strpos( $reply['body'], 'action-bridge.js' ) ) {
-			return self::item( 'fail', $label, __( 'The page does not load the bridge script. A cache or optimization plugin may have changed it: exclude /bridge/ from it.', 'agentic-wp' ) );
+			return self::item( 'fail', $label, __( 'The page does not load the bridge script. A cache or optimization plugin may have changed it: exclude /bridge/ from it.', 'open-stall' ) );
 		}
-		return self::item( 'ok', $label, __( 'Other sites can load the bridge page in a hidden frame.', 'agentic-wp' ) );
+		return self::item( 'ok', $label, __( 'Other sites can load the bridge page in a hidden frame.', 'open-stall' ) );
 	}
 
 	/**
@@ -182,9 +182,9 @@ class AGWP_Check {
 		$type = strtolower( self::header( $reply, 'content-type' ) );
 		if ( false === strpos( $type, 'javascript' ) ) {
 			/* translators: %s: content type the server sent */
-			return self::item( 'fail', $label, sprintf( __( 'The server sends this script as "%s". Browsers only run modules sent as JavaScript. Ask your host to serve .js files as text/javascript.', 'agentic-wp' ), $type ) );
+			return self::item( 'fail', $label, sprintf( __( 'The server sends this script as "%s". Browsers only run modules sent as JavaScript. Ask your host to serve .js files as text/javascript.', 'open-stall' ), $type ) );
 		}
-		return self::item( 'ok', $label, __( 'Loads as JavaScript.', 'agentic-wp' ) );
+		return self::item( 'ok', $label, __( 'Loads as JavaScript.', 'open-stall' ) );
 	}
 
 	/**
@@ -194,11 +194,11 @@ class AGWP_Check {
 	 * @return array The item.
 	 */
 	private static function speed( $reply ) {
-		$label = __( 'Speed', 'agentic-wp' );
+		$label = __( 'Speed', 'open-stall' );
 		/* translators: %s: seconds */
-		$took = sprintf( __( 'The manifest took %s seconds.', 'agentic-wp' ), number_format_i18n( $reply['seconds'], 1 ) );
+		$took = sprintf( __( 'The manifest took %s seconds.', 'open-stall' ), number_format_i18n( $reply['seconds'], 1 ) );
 		if ( $reply['seconds'] > self::SLOW ) {
-			return self::item( 'warn', $label, $took . ' ' . __( 'Other sites\' agents wait for this, and give your bridge 10 seconds to start. Faster hosting or fewer heavy plugins help.', 'agentic-wp' ) );
+			return self::item( 'warn', $label, $took . ' ' . __( 'Other sites\' agents wait for this, and give your bridge 10 seconds to start. Faster hosting or fewer heavy plugins help.', 'open-stall' ) );
 		}
 		return self::item( 'ok', $label, $took );
 	}
@@ -212,16 +212,16 @@ class AGWP_Check {
 	private static function reply_problem( $reply ) {
 		if ( $reply['error'] ) {
 			/* translators: 1: address, 2: error */
-			return sprintf( __( 'The site could not read %1$s from itself: %2$s. Some hosts block a site from calling itself; if the address opens in your browser, this item may be fine.', 'agentic-wp' ), $reply['url'], $reply['error'] );
+			return sprintf( __( 'The site could not read %1$s from itself: %2$s. Some hosts block a site from calling itself; if the address opens in your browser, this item may be fine.', 'open-stall' ), $reply['url'], $reply['error'] );
 		}
 		if ( $reply['status'] >= 300 && $reply['status'] < 400 ) {
 			$to = self::header( $reply, 'location' );
 			/* translators: 1: address, 2: address it redirects to */
-			return sprintf( __( '%1$s redirects to %2$s. Agent sites do not follow redirects across addresses. Make the site address in Settings > General the same as the address visitors use (with or without www).', 'agentic-wp' ), $reply['url'], $to );
+			return sprintf( __( '%1$s redirects to %2$s. Agent sites do not follow redirects across addresses. Make the site address in Settings > General the same as the address visitors use (with or without www).', 'open-stall' ), $reply['url'], $to );
 		}
 		if ( 200 !== $reply['status'] ) {
 			/* translators: 1: address, 2: status code */
-			return sprintf( __( '%1$s answers with HTTP %2$d. Check that the plugin is active and that no other plugin uses this address.', 'agentic-wp' ), $reply['url'], $reply['status'] );
+			return sprintf( __( '%1$s answers with HTTP %2$d. Check that the plugin is active and that no other plugin uses this address.', 'open-stall' ), $reply['url'], $reply['status'] );
 		}
 		return '';
 	}

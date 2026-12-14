@@ -100,7 +100,7 @@ export async function boot(rootSelector = "#app", opts = {}) {
       const names = [];
       for (const action of actions) {
         const name = String(action.name).replace(/_/g, " ");
-        names.push(directTools && action.effect !== "read" ? `${name} (asks you first)` : name); // Changed by Agentic WP: writes ask too.
+        names.push(directTools && action.effect !== "read" ? `${name} (asks you first)` : name); // Changed by Open Stall: writes ask too.
       }
       list.textContent = names.length ? `Actions: ${names.join(", ")}.` : "";
       list.hidden = !names.length;

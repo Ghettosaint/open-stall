@@ -1,7 +1,7 @@
 <?php
 /**
  * Fills a local test shop from a Playground blueprint, which defines AGWP_DEV_SHOP to pick
- * the shop. Uses the same data and code as the Agentic WP Demo Shop plugin.
+ * the shop. Uses the same data and code as the Open Stall Demo Shop plugin.
  */
 
 require_once '/wordpress/wp-content/plugins/agwp-demo-shop/agwp-demo-shop.php';

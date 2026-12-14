@@ -11,7 +11,7 @@ set -euo pipefail
 
 UPSTREAM="${1:?path to the agentic-web checkout}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DEST="$HERE/../plugin/agentic-wp/runtime"
+DEST="$HERE/../plugin/open-stall/runtime"
 SRC="$UPSTREAM/skills/agentify-website/runtime"
 
 # Empty the folder and keep it: a running local WordPress may have it mounted.
@@ -41,23 +41,23 @@ PY
 }
 patch_line "$DEST/runner.js" \
   'if (action.effect === "irreversible" && typeof ctx.confirmWebsiteActions !== "function") {' \
-  'if (action.effect !== "read" && typeof ctx.confirmWebsiteActions !== "function") { // Changed by Agentic WP: writes ask too.'
+  'if (action.effect !== "read" && typeof ctx.confirmWebsiteActions !== "function") { // Changed by Open Stall: writes ask too.'
 patch_line "$DEST/runner.js" \
   'const confirm = registered.effect === "irreversible" && ctx.isTop' \
-  'const confirm = registered.effect !== "read" && ctx.isTop // Changed by Agentic WP: writes ask too.'
+  'const confirm = registered.effect !== "read" && ctx.isTop // Changed by Open Stall: writes ask too.'
 patch_line "$DEST/index.js" \
   'names.push(directTools && action.effect === "irreversible" ? `${name} (asks you first)` : name);' \
-  'names.push(directTools && action.effect !== "read" ? `${name} (asks you first)` : name); // Changed by Agentic WP: writes ask too.'
+  'names.push(directTools && action.effect !== "read" ? `${name} (asks you first)` : name); // Changed by Open Stall: writes ask too.'
 
 git -C "$UPSTREAM" rev-parse HEAD > "$DEST/UPSTREAM_COMMIT.txt"
 cat > "$DEST/CHANGES.txt" <<'EOF'
 This folder is the browser runtime from github.com/cognizant-ai-labs/agentic-web
 (skills/agentify-website/runtime), at the commit in UPSTREAM_COMMIT.txt, under the
-Apache License 2.0 (LICENSE.txt). Changed by the Agentic WP plugin's dev/sync-runtime.sh:
+Apache License 2.0 (LICENSE.txt). Changed by the Open Stall plugin's dev/sync-runtime.sh:
 - generated/*.gen.mjs were renamed to *.gen.js, and the imports that name them changed.
 - generated/agent-runner.bundle.js was left out.
 - runner.js and index.js ask the visitor before every write, not only before
-  irreversible actions (lines marked "Changed by Agentic WP").
+  irreversible actions (lines marked "Changed by Open Stall").
 EOF
 # The Shop Around demo site uses the same runtime.
 SHOPPER="$HERE/../shopper/runtime"

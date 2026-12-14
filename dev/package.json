@@ -1,11 +1,11 @@
 {
-  "name": "agentic-wp-dev",
+  "name": "open-stall-dev",
   "private": true,
-  "description": "Local WordPress for developing the Agentic WP plugin.",
+  "description": "Local WordPress for developing the Open Stall plugin.",
   "scripts": {
-    "wp": "wp-playground-cli server --mount=../plugin/agentic-wp:/wordpress/wp-content/plugins/agentic-wp --mount=.:/wordpress/wp-content/agwp-dev --mount=../demo-shop/agwp-demo-shop:/wordpress/wp-content/plugins/agwp-demo-shop --mount=../themes/agwp-shop:/wordpress/wp-content/themes/agwp-shop --mount=../themes/agwp-harbor:/wordpress/wp-content/themes/agwp-harbor --login --port=9400 --site-url=http://localhost:9400 --blueprint=./blueprint.json",
-    "wp:linen-clay": "wp-playground-cli server --mount=../plugin/agentic-wp:/wordpress/wp-content/plugins/agentic-wp --mount=.:/wordpress/wp-content/agwp-dev --mount=../demo-shop/agwp-demo-shop:/wordpress/wp-content/plugins/agwp-demo-shop --mount=../themes/agwp-shop:/wordpress/wp-content/themes/agwp-shop --mount=../themes/agwp-linen:/wordpress/wp-content/themes/agwp-linen --login --port=9402 --site-url=http://localhost:9402 --workers=2 --blueprint=./blueprint-linen-clay.json",
-    "wp:north-loom": "wp-playground-cli server --mount=../plugin/agentic-wp:/wordpress/wp-content/plugins/agentic-wp --mount=.:/wordpress/wp-content/agwp-dev --mount=../demo-shop/agwp-demo-shop:/wordpress/wp-content/plugins/agwp-demo-shop --mount=../themes/agwp-shop:/wordpress/wp-content/themes/agwp-shop --mount=../themes/agwp-north:/wordpress/wp-content/themes/agwp-north --login --port=9403 --site-url=http://localhost:9403 --workers=2 --blueprint=./blueprint-north-loom.json",
+    "wp": "wp-playground-cli server --mount=../plugin/open-stall:/wordpress/wp-content/plugins/open-stall --mount=.:/wordpress/wp-content/agwp-dev --mount=../demo-shop/agwp-demo-shop:/wordpress/wp-content/plugins/agwp-demo-shop --mount=../themes/agwp-shop:/wordpress/wp-content/themes/agwp-shop --mount=../themes/agwp-harbor:/wordpress/wp-content/themes/agwp-harbor --login --port=9400 --site-url=http://localhost:9400 --blueprint=./blueprint.json",
+    "wp:linen-clay": "wp-playground-cli server --mount=../plugin/open-stall:/wordpress/wp-content/plugins/open-stall --mount=.:/wordpress/wp-content/agwp-dev --mount=../demo-shop/agwp-demo-shop:/wordpress/wp-content/plugins/agwp-demo-shop --mount=../themes/agwp-shop:/wordpress/wp-content/themes/agwp-shop --mount=../themes/agwp-linen:/wordpress/wp-content/themes/agwp-linen --login --port=9402 --site-url=http://localhost:9402 --workers=2 --blueprint=./blueprint-linen-clay.json",
+    "wp:north-loom": "wp-playground-cli server --mount=../plugin/open-stall:/wordpress/wp-content/plugins/open-stall --mount=.:/wordpress/wp-content/agwp-dev --mount=../demo-shop/agwp-demo-shop:/wordpress/wp-content/plugins/agwp-demo-shop --mount=../themes/agwp-shop:/wordpress/wp-content/themes/agwp-shop --mount=../themes/agwp-north:/wordpress/wp-content/themes/agwp-north --login --port=9403 --site-url=http://localhost:9403 --workers=2 --blueprint=./blueprint-north-loom.json",
     "shopper": "node ../../upstream-agentic-web/skills/agentify-website/scripts/serve_site.mjs ../shopper --port 8090"
   },
   "devDependencies": {

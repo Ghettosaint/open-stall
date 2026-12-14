@@ -1,4 +1,4 @@
-# Agentic WP
+# Open Stall
 
 A WordPress plugin that turns a WordPress or WooCommerce site into an open agentic
 website, as defined by the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
@@ -22,7 +22,7 @@ Working name; built for the Open Agentic Web Challenge.
 - Shares its public reads (site info, articles, pages, product search) with every other
   agent site through `bridge/`. Product results carry a `cart_link` that opens the shop's
   own cart with the product added.
-- Settings > Agentic WP: what the site publishes, what visitors and other agents can do,
+- Settings > Open Stall: what the site publishes, what visitors and other agents can do,
   the settings, and a check that reads the public files the way another agent site does
   and says what to fix.
 - Passes `check_partner.mjs` from the agentic-web repo.
@@ -40,12 +40,12 @@ three made-up test shops (Tools > Demo shop). The local blueprints use the same 
 
 ## Install ZIPs
 
-`python dev/build-zips.py` writes `dist/agentic-wp-<version>.zip` and
+`python dev/build-zips.py` writes `dist/open-stall-<version>.zip` and
 `dist/agwp-demo-shop-<version>.zip`. Steps for a real host are in `INSTALL.md` (Bulgarian).
 
 ## Layout
 
-- `plugin/agentic-wp/` is the plugin. `runtime/` in it comes from the agentic-web repo
+- `plugin/open-stall/` is the plugin. `runtime/` in it comes from the agentic-web repo
   (Apache 2.0); refresh it with `dev/sync-runtime.sh <path to agentic-web checkout>`.
 - `dev/` runs a local WordPress with WooCommerce and test content in WordPress Playground.
 
@@ -67,7 +67,7 @@ npm run wp:north-loom   # http://localhost:9403
 npm run shopper         # http://localhost:8090
 ``` The site is rebuilt from `dev/blueprint.json` and
 `dev/seed.php` on every start, so changes made in wp-admin are lost. Plugin code is
-mounted live from `plugin/agentic-wp/`.
+mounted live from `plugin/open-stall/`.
 
 Check the published files the way a calling site does:
 

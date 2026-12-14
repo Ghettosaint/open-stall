@@ -1,6 +1,6 @@
 <?php
 /**
- * Agentic WP Shop: the base theme of the demo shops.
+ * Open Stall Shop: the base theme of the demo shops.
  *
  * It keeps pages light (award sites read the HTML and time the load), adds the head tags
  * award checks look for, and prints the demo notice. Each shop's child theme brings its
@@ -172,7 +172,7 @@ function agwp_shop_asset( $path ) {
  */
 function agwp_shop_demo_notice() {
 	/* translators: %s: site name */
-	$text = sprintf( __( '%s is a demo shop for Agentic WP, an open agentic web project. The products and prices are made up, and nothing is sold or shipped.', 'agwp-shop' ), get_bloginfo( 'name' ) );
+	$text = sprintf( __( '%s is a demo shop for Open Stall, an open agentic web project. The products and prices are made up, and nothing is sold or shipped.', 'agwp-shop' ), get_bloginfo( 'name' ) );
 	return '<p class="agwp-demo-notice">' . esc_html( $text ) . '</p>';
 }
 add_shortcode( 'agwp_demo_notice', 'agwp_shop_demo_notice' );

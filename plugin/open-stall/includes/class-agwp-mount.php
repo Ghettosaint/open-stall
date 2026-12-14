@@ -78,7 +78,7 @@ class AGWP_Mount {
 <button type="button" class="agwp-launcher" aria-controls="agwp-panel" aria-expanded="false">
 	<?php
 	/* translators: %s: site name */
-	echo esc_html( sprintf( __( 'Ask %s', 'agentic-wp' ), $site ) );
+	echo esc_html( sprintf( __( 'Ask %s', 'open-stall' ), $site ) );
 	?>
 </button>
 <section id="agwp-panel" class="agwp-panel" aria-labelledby="agwp-heading" hidden>
@@ -86,21 +86,21 @@ class AGWP_Mount {
 		<h2 id="agwp-heading">
 		<?php
 		/* translators: %s: site name */
-		echo esc_html( sprintf( __( 'Ask %s', 'agentic-wp' ), $site ) );
+		echo esc_html( sprintf( __( 'Ask %s', 'open-stall' ), $site ) );
 		?>
 		</h2>
-		<button type="button" class="agwp-close" aria-label="<?php esc_attr_e( 'Close the assistant', 'agentic-wp' ); ?>">&times;</button>
+		<button type="button" class="agwp-close" aria-label="<?php esc_attr_e( 'Close the assistant', 'open-stall' ); ?>">&times;</button>
 	</header>
-	<p class="agwp-note"><?php esc_html_e( 'Your messages and the pages the assistant reads go to the AI provider you choose in the settings. You confirm anything that cannot be undone.', 'agentic-wp' ); ?></p>
-	<p id="assistant-status" role="status"><?php esc_html_e( 'The assistant loads when you open it.', 'agentic-wp' ); ?></p>
+	<p class="agwp-note"><?php esc_html_e( 'Your messages and the pages the assistant reads go to the AI provider you choose in the settings. You confirm anything that cannot be undone.', 'open-stall' ); ?></p>
+	<p id="assistant-status" role="status"><?php esc_html_e( 'The assistant loads when you open it.', 'open-stall' ); ?></p>
 	<div id="agent-app">
 		<div data-ns-slot="header"></div>
 		<details class="agwp-settings">
-			<summary><?php esc_html_e( 'AI model settings', 'agentic-wp' ); ?></summary>
+			<summary><?php esc_html_e( 'AI model settings', 'open-stall' ); ?></summary>
 			<div data-ns-slot="settings"></div>
 		</details>
 		<details class="agwp-agents">
-			<summary><?php esc_html_e( 'Agents', 'agentic-wp' ); ?></summary>
+			<summary><?php esc_html_e( 'Agents', 'open-stall' ); ?></summary>
 			<div data-ns-slot="agents"></div>
 		</details>
 		<div data-ns-slot="chat"></div>

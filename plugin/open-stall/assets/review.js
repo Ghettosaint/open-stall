@@ -1,5 +1,5 @@
 // The confirmation dialog for the site's own cart changes. The runtime asks before every
-// write (runtime/runner.js, changed by Agentic WP). For add_to_cart and
+// write (runtime/runner.js, changed by Open Stall). For add_to_cart and
 // set_cart_quantity this dialog shows the product, price and quantity in plain words,
 // with the exact call under "Technical details". Any other action, such as a partner
 // site's, gets the runtime's own dialog.

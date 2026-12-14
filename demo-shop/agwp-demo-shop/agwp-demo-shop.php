@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       Agentic WP Demo Shop
- * Description:       Fills a WooCommerce site with one of three made-up test shops (articles, pages and products) for trying Agentic WP. Remove it when you are done.
+ * Plugin Name:       Open Stall Demo Shop
+ * Description:       Fills a WooCommerce site with one of three made-up test shops (articles, pages and products) for trying Open Stall. Remove it when you are done.
  * Version:           0.3.0
  * Requires at least: 6.4
  * Requires PHP:      7.4

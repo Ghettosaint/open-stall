@@ -56,7 +56,7 @@ img { height: auto; }
 /* The demo notice in the footer. */
 .agwp-demo-notice { font-size: 0.8125rem; color: var(--wp--preset--color--muted); max-width: 60ch; }
 
-/* The "Ask" assistant button of Agentic WP, in the shop's colors. */
+/* The "Ask" assistant button of Open Stall, in the shop's colors. */
 .agwp-launcher { font-family: inherit; }
 
 /* Cover images stay a sensible height on very tall screens, where full-page screenshots

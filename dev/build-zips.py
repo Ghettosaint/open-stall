@@ -2,7 +2,7 @@
 
 Usage: python dev/build-zips.py
 
-Writes dist/agentic-wp-<version>.zip and dist/agwp-demo-shop-<version>.zip. Each ZIP holds
+Writes dist/open-stall-<version>.zip and dist/agwp-demo-shop-<version>.zip. Each ZIP holds
 one folder named after the plugin, as WordPress expects. Also writes dist/shop-around.zip
 with the Shop Around site's files at the top level, to extract into a document root.
 """
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
 PLUGINS = [
-    (ROOT / "plugin" / "agentic-wp", "agentic-wp.php"),
+    (ROOT / "plugin" / "open-stall", "open-stall.php"),
     (ROOT / "demo-shop" / "agwp-demo-shop", "agwp-demo-shop.php"),
     (ROOT / "themes" / "agwp-shop", "style.css"),
     (ROOT / "themes" / "agwp-harbor", "style.css"),
