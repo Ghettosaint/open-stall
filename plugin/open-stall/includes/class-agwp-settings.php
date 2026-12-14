@@ -73,6 +73,16 @@ class AGWP_Settings {
 			'sample_queries' => array(),
 			// Let other agent sites search this site's public articles, pages and products.
 			'share_reads'    => true,
+			// The shop pays for visitors' AI through its own proxy (class-agwp-proxy.php).
+			'paid_ai'             => false,
+			'paid_ai_router'      => 'https://openrouter.ai/api/v1',
+			'paid_ai_model'       => '',
+			'paid_ai_daily'       => 300,
+			'paid_ai_per_visitor' => 60,
+			'paid_ai_origins'     => array(),
+			// Agent sites that may add products to a visitor's cart here, after the visitor
+			// confirms in this shop's window.
+			'cart_callers'   => array(),
 			// Show the "Ask <site>" button on the site's pages.
 			'show_launcher'  => true,
 		);
@@ -175,6 +185,38 @@ class AGWP_Settings {
 			$clean['allowed_peers'][] = $origin;
 		}
 		$clean['allowed_peers'] = array_values( array_unique( $clean['allowed_peers'] ) );
+
+		$callers = isset( $input['cart_callers'] ) ? self::lines( $input['cart_callers'], '/[\r\n,]+/' ) : array();
+		$clean['cart_callers'] = array();
+		foreach ( array_filter( array_map( 'trim', $callers ) ) as $caller ) {
+			$origin = self::origin( $caller );
+			if ( null === $origin ) {
+				/* translators: %s: the address the owner typed */
+				$errors[] = sprintf( __( '"%s" is not a site address such as https://shop.example. It was left out.', 'open-stall' ), $caller );
+				continue;
+			}
+			$clean['cart_callers'][] = $origin;
+		}
+		$clean['cart_callers'] = array_values( array_unique( $clean['cart_callers'] ) );
+
+		$clean['paid_ai'] = ! empty( $input['paid_ai'] );
+		$paid_router      = isset( $input['paid_ai_router'] ) ? esc_url_raw( trim( wp_unslash( $input['paid_ai_router'] ) ), array( 'https' ) ) : '';
+		$clean['paid_ai_router'] = '' !== $paid_router ? untrailingslashit( $paid_router ) : $defaults['paid_ai_router'];
+		$paid_model              = isset( $input['paid_ai_model'] ) ? trim( sanitize_text_field( wp_unslash( $input['paid_ai_model'] ) ) ) : '';
+		$clean['paid_ai_model']  = preg_match( '#^[A-Za-z0-9._:/@-]{1,120}$#', $paid_model ) ? $paid_model : '';
+		$clean['paid_ai_daily']       = isset( $input['paid_ai_daily'] ) ? max( 0, min( 100000, (int) $input['paid_ai_daily'] ) ) : $defaults['paid_ai_daily'];
+		$clean['paid_ai_per_visitor'] = isset( $input['paid_ai_per_visitor'] ) ? max( 0, min( 10000, (int) $input['paid_ai_per_visitor'] ) ) : $defaults['paid_ai_per_visitor'];
+		$paid_origins                 = isset( $input['paid_ai_origins'] ) ? self::lines( $input['paid_ai_origins'], '/[\r\n,]+/' ) : array();
+		$clean['paid_ai_origins']     = array();
+		foreach ( array_filter( array_map( 'trim', $paid_origins ) ) as $paid_origin ) {
+			$origin = self::origin( $paid_origin );
+			if ( null === $origin ) {
+				/* translators: %s: the address the owner typed */
+				$errors[] = sprintf( __( '"%s" is not a site address such as https://shop.example. It was left out.', 'open-stall' ), $paid_origin );
+				continue;
+			}
+			$clean['paid_ai_origins'][] = $origin;
+		}
 
 		$clean['share_reads']   = ! empty( $input['share_reads'] );
 		$clean['show_launcher'] = ! empty( $input['show_launcher'] );

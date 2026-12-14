@@ -125,10 +125,15 @@ export class SiteActions {
 
   // ---- Site info ----
 
+  /**
+   * Page titles that hold the shop's policies.
+   */
+  static POLICY = /shipping|delivery|return|refund|exchange|доставк|връщан/i;
+
   static siteInfoAction() {
     return {
       name: "get_site_info",
-      description: "Read the site's name, tagline, address, language, today's date, the main pages with links, and, for a shop, the shop, cart and checkout links. Changes nothing.",
+      description: "Read the site's name, tagline, language, today's date, the main pages with links, the text of its shipping, delivery and returns pages, and, for a shop, the shop, cart and checkout links. Changes nothing.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: SiteActions.siteInfo,
@@ -138,8 +143,14 @@ export class SiteActions {
   static async siteInfo(args, { signal } = {}) {
     const [index, pages] = await Promise.all([
       SiteApi.request("", { query: { _fields: "name,description,url,home" }, signal }),
-      SiteApi.request("wp/v2/pages", { query: { per_page: 30, orderby: "menu_order", order: "asc", _fields: "id,title,link,parent" }, signal }).catch(() => []),
+      SiteApi.request("wp/v2/pages", { query: { per_page: 30, orderby: "menu_order", order: "asc", _fields: "id,title,link,parent,content" }, signal }).catch(() => []),
     ]);
+    // The policies a shopper asks about most, in the same answer, so an agent needs no
+    // second call for them.
+    const policies = pages
+      .filter((page) => SiteActions.POLICY.test(SiteApi.text(page.title?.rendered)))
+      .slice(0, 3)
+      .map((page) => ({ title: SiteApi.text(page.title?.rendered), url: page.link, text: SiteApi.text(page.content?.rendered).slice(0, 1500) }));
     return {
       ok: true,
       name: index.name,
@@ -148,6 +159,7 @@ export class SiteActions {
       language: document.documentElement.lang || "",
       today: new Date().toISOString().slice(0, 10),
       pages: pages.map((page) => ({ id: page.id, title: SiteApi.text(page.title?.rendered), url: page.link })),
+      policies,
       shop: CONFIG.shop || null,
     };
   }
@@ -237,7 +249,7 @@ export class SiteActions {
   static searchProductsAction() {
     return {
       name: "search_products",
-      description: "Search the shop's products. Returns up to 10 with id, name, price, sale price, currency, stock, short description, link and cart_link (opens this shop's cart with the product added). Leave query empty to list products. Changes nothing.",
+      description: "Search the shop's products. Returns up to 10 with id, name, price, sale price, currency, stock, short description, link, image and cart_link (opens this shop's cart with the product added). Leave query empty to list products. Changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -288,6 +300,7 @@ export class SiteActions {
         type: p.type,
         short_description: SiteApi.text(p.short_description).slice(0, 300),
         url: p.permalink,
+        image: p.images?.[0]?.thumbnail || p.images?.[0]?.src || "",
         // Opens this shop's cart with the product added, on the shop's own site.
         cart_link: SiteActions.cartLink(p.id),
       })),

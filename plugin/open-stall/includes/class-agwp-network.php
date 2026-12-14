@@ -53,8 +53,41 @@ class AGWP_Network {
 		$tools = array( 'get_site_info', 'search_content', 'read_content' );
 		if ( AGWP_Settings::has_shop() ) {
 			$tools = array_merge( $tools, array( 'search_products', 'get_cart', 'add_to_cart', 'set_cart_quantity' ) );
+			if ( self::shares_cart() ) {
+				// Only the bridge registers it, for the sites the owner allows.
+				$tools[] = 'send_to_cart';
+			}
 		}
 		return $tools;
+	}
+
+	/**
+	 * Tell whether other agent sites may add products to a visitor's cart here.
+	 *
+	 * @return bool True when the owner lists at least one site.
+	 */
+	public static function shares_cart() {
+		return AGWP_Settings::has_shop() && AGWP_Settings::get( 'share_reads' ) && ! empty( AGWP_Settings::get( 'cart_callers' ) );
+	}
+
+	/**
+	 * Return the website actions each agent may call, by agent. Each agent gets only the
+	 * ones its own tools list names (toolbox agents), which keeps each model call small.
+	 *
+	 * @return array Action names by agent name.
+	 */
+	public static function tools_by_agent() {
+		$front = array( 'get_site_info' );
+		if ( AGWP_Settings::has_shop() ) {
+			$front = array_merge( $front, array( 'search_products', 'get_cart', 'add_to_cart', 'set_cart_quantity' ) );
+			if ( self::shares_cart() ) {
+				$front[] = 'send_to_cart';
+			}
+		}
+		return array(
+			self::front_agent()  => $front,
+			'content_librarian' => array( 'search_content', 'read_content' ),
+		);
 	}
 
 	/**
@@ -67,6 +100,9 @@ class AGWP_Network {
 		$tools = array( 'get_site_info', 'search_content', 'read_content' );
 		if ( AGWP_Settings::has_shop() ) {
 			$tools[] = 'search_products';
+			if ( self::shares_cart() ) {
+				$tools[] = 'send_to_cart';
+			}
 		}
 		return $tools;
 	}
@@ -132,11 +168,20 @@ class AGWP_Network {
 					'sample_queries' => self::sample_queries(),
 				),
 			),
-			'llm_router'    => array(
-				'base_url'    => $router,
-				'mock'        => false,
-				'byok_router' => $router,
-			),
+			'llm_router'    => AGWP_Proxy::enabled()
+				? array(
+					// The shop pays: the runtime calls the proxy with no key. A visitor who
+					// adds a key of their own moves to byok_router instead.
+					'base_url'         => AGWP_Proxy::base_url(),
+					'publisher_funded' => true,
+					'mock'             => false,
+					'byok_router'      => $router,
+				)
+				: array(
+					'base_url'    => $router,
+					'mock'        => false,
+					'byok_router' => $router,
+				),
 			'allowed_peers' => array_values( (array) AGWP_Settings::get( 'allowed_peers' ) ),
 			'peer_policy'   => array(
 				'mode'          => 'closed',
@@ -244,19 +289,20 @@ class AGWP_Network {
 			'name'         => self::front_agent(),
 			'function'     => self::request_function( self::description() ),
 			'instructions' => self::front_instructions(),
-			'tools'        => array( 'content_librarian' ),
+			'tools'        => array_merge( array( 'content_librarian' ), self::website_tools( self::front_agent() ) ),
 		);
 		$librarian = array(
 			'name'         => 'content_librarian',
 			'function'     => self::request_function( 'Finds and reads this site\'s articles and pages and returns the facts that answer a question, with the link to each source.' ),
 			'instructions' => self::librarian_instructions(),
+			'tools'        => self::website_tools( 'content_librarian' ),
 		);
 		return array(
 			'metadata'     => array(
 				'description'    => self::description(),
 				'sample_queries' => self::sample_queries(),
 			),
-			'llm_config'   => array( 'model_name' => AGWP_Settings::get( 'model' ) ),
+			'llm_config'   => array( 'model_name' => ( AGWP_Proxy::enabled() && AGWP_Settings::get( 'paid_ai_model' ) ) ? AGWP_Settings::get( 'paid_ai_model' ) : AGWP_Settings::get( 'model' ) ),
 			'max_steps'    => self::MAX_STEPS,
 			'cruse'        => array( 'version' => 1 ),
 			'commondefs'   => array(
@@ -265,8 +311,42 @@ class AGWP_Network {
 					'grounding_rules' => self::grounding_rules(),
 				),
 			),
-			'tools'        => array( $front, $librarian ),
+			'tools'        => array_merge( array( $front, $librarian ), self::toolbox_agents() ),
 		);
+	}
+
+	/**
+	 * Return one agent's website tools as the network names them, website_<action>.
+	 *
+	 * @param string $agent The agent's name.
+	 * @return string[] The tool names.
+	 */
+	private static function website_tools( $agent ) {
+		$by_agent = self::tools_by_agent();
+		$names    = isset( $by_agent[ $agent ] ) ? $by_agent[ $agent ] : array();
+		return array_map(
+			static function ( $name ) {
+				return 'website_' . $name;
+			},
+			$names
+		);
+	}
+
+	/**
+	 * Return one toolbox agent per website action, as the agentify-website build adds
+	 * them, so the runtime gives each agent only the actions it lists.
+	 *
+	 * @return array The toolbox agents.
+	 */
+	private static function toolbox_agents() {
+		$agents = array();
+		foreach ( self::agent_tools() as $name ) {
+			$agents[] = array(
+				'name'    => 'website_' . $name,
+				'toolbox' => 'website_' . $name,
+			);
+		}
+		return $agents;
 	}
 
 	/**
@@ -361,14 +441,15 @@ class AGWP_Network {
 		$text = "\nYou are the assistant on the {site_name} website. Reply in the visitor's language, in short Markdown.\n"
 			. "{grounding_rules}\n"
 			. "How to work:\n"
-			. "- For what the site is, its main pages, contact page or today's date, call website_get_site_info.\n"
+			. "- For what the site is, its main pages, its shipping, delivery and returns policies, the contact page or today's date, call website_get_site_info. Its policies field holds the policy text, so answer those questions from it.\n"
 			. "- For any question about the site's articles or pages, ask content_librarian. It cannot see this chat, so put every detail the visitor gave into the request.\n"
 			. "- Keep every source link content_librarian gives, as a Markdown link such as [Shipping and returns](https://example.com/shipping/). Never give a source title without its link.\n";
 		if ( AGWP_Settings::has_shop() ) {
 			$text .= "- For products, prices and stock, call website_search_products.\n"
 				. "- Add to the cart or change it only when the visitor asks, with a product id from website_search_products. Call website_get_cart first when you need the cart.\n"
 				. "- To pay, send the visitor to the checkout link from website_get_site_info. You cannot place orders.\n"
-				. "- Another site's assistant may ask you instead of a visitor. Then you have no cart tools: answer with each product's name, price, currency, stock, link and cart_link from website_search_products, so the visitor can buy here.\n";
+				. "- Another site's assistant may ask you instead of a visitor. Then you have no cart tools of this page: answer in one reply with each product's id, name, price, currency, stock, link and cart_link from website_search_products, and the shipping and returns facts from website_get_site_info when asked.\n"
+				. ( self::shares_cart() ? "- When that assistant asks you to add a product to the visitor's cart here, call website_send_to_cart with the product id and quantity. The visitor confirms in this shop's own window. Report what was added and the checkout link.\n" : '' );
 		}
 		return $text;
 	}

@@ -87,6 +87,12 @@ class AGWP_Admin {
 	public static function sanitize( $input ) {
 		static $reported = array();
 		$errors = array();
+		// The provider key lives in its own option and is never printed back.
+		if ( is_array( $input ) && ! empty( $input['paid_ai_key_remove'] ) ) {
+			delete_option( 'agwp_paid_ai_key' );
+		} elseif ( is_array( $input ) && ! empty( $input['paid_ai_key_new'] ) ) {
+			update_option( 'agwp_paid_ai_key', trim( sanitize_text_field( wp_unslash( $input['paid_ai_key_new'] ) ) ), false );
+		}
 		$clean  = AGWP_Settings::sanitize( $input, $errors );
 		foreach ( $errors as $message ) {
 			// WordPress may run this twice on the first save; report each message once.
@@ -227,6 +233,45 @@ class AGWP_Admin {
 			</tr>
 		</table>
 
+		<h2><?php esc_html_e( 'Pay for visitors\' AI (optional)', 'open-stall' ); ?></h2>
+		<p class="description" style="max-width:760px"><?php esc_html_e( 'Most shoppers have no AI key of their own. Turn this on and your shop pays for their chats through its own server, with the daily limits below, so anyone can ask your assistant. Shoppers who add their own key use it instead.', 'open-stall' ); ?></p>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Shop pays for AI', 'open-stall' ); ?></th>
+				<td><label><input type="checkbox" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai]" value="1" <?php checked( $settings['paid_ai'] ); ?>> <?php esc_html_e( 'Visitors can chat without a key', 'open-stall' ); ?></label>
+				<p class="description"><?php echo esc_html( AGWP_Proxy::enabled() ? __( 'On: the manifest points to this site\'s AI proxy.', 'open-stall' ) : __( 'Off, or no key saved yet.', 'open-stall' ) ); ?></p></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="agwp-paid-key"><?php esc_html_e( 'Provider API key', 'open-stall' ); ?></label></th>
+				<td><input type="password" id="agwp-paid-key" class="regular-text code" autocomplete="off" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai_key_new]" value="" placeholder="<?php echo esc_attr( AGWP_Proxy::key() ? __( 'A key is saved. Type a new one to replace it.', 'open-stall' ) : __( 'Paste a key with a spending limit', 'open-stall' ) ); ?>">
+				<?php if ( AGWP_Proxy::key() ) : ?>
+				<label style="margin-left:8px"><input type="checkbox" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai_key_remove]" value="1"> <?php esc_html_e( 'Remove the saved key', 'open-stall' ); ?></label>
+				<?php endif; ?>
+				<p class="description"><?php esc_html_e( 'Kept on your server only, never shown to visitors. Set a spending limit on the key at your provider too.', 'open-stall' ); ?></p></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="agwp-paid-router"><?php esc_html_e( 'Provider address', 'open-stall' ); ?></label></th>
+				<td><input type="url" id="agwp-paid-router" class="regular-text code" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai_router]" value="<?php echo esc_attr( $settings['paid_ai_router'] ); ?>">
+				<p class="description"><?php esc_html_e( 'Any OpenAI-compatible router, such as OpenRouter or Otari.', 'open-stall' ); ?></p></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="agwp-paid-model"><?php esc_html_e( 'Model', 'open-stall' ); ?></label></th>
+				<td><input type="text" id="agwp-paid-model" class="regular-text code" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai_model]" value="<?php echo esc_attr( $settings['paid_ai_model'] ); ?>" placeholder="<?php echo esc_attr( $settings['model'] ); ?>">
+				<p class="description"><?php esc_html_e( 'The only model the proxy calls. Pick a small, cheap one that supports tool calls.', 'open-stall' ); ?></p></td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Daily limits', 'open-stall' ); ?></th>
+				<td><label><input type="number" min="0" max="100000" class="small-text" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai_daily]" value="<?php echo esc_attr( $settings['paid_ai_daily'] ); ?>"> <?php esc_html_e( 'model calls a day for the whole site', 'open-stall' ); ?></label><br>
+				<label><input type="number" min="0" max="10000" class="small-text" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai_per_visitor]" value="<?php echo esc_attr( $settings['paid_ai_per_visitor'] ); ?>"> <?php esc_html_e( 'model calls a day per visitor (by IP address)', 'open-stall' ); ?></label>
+				<p class="description"><?php esc_html_e( 'One question uses several calls. When a limit is reached, visitors see a short message and can add their own key.', 'open-stall' ); ?></p></td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="agwp-paid-origins"><?php esc_html_e( 'Other sites that may use it', 'open-stall' ); ?></label></th>
+				<td><textarea id="agwp-paid-origins" class="large-text code" rows="2" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai_origins]" placeholder="https://partner.example"><?php echo esc_textarea( implode( "\n", (array) $settings['paid_ai_origins'] ) ); ?></textarea>
+				<p class="description"><?php esc_html_e( 'Usually empty: only your own pages use it. List a site here only if you also pay for its visitors.', 'open-stall' ); ?></p></td>
+			</tr>
+		</table>
+
 		<details class="agwp-advanced">
 			<summary><?php esc_html_e( 'Advanced', 'open-stall' ); ?></summary>
 			<table class="form-table" role="presentation">
@@ -243,6 +288,11 @@ class AGWP_Admin {
 				<tr>
 					<th scope="row"><label for="agwp-router"><?php esc_html_e( 'AI router address', 'open-stall' ); ?></label></th>
 					<td><input type="url" id="agwp-router" class="regular-text code" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[router]" value="<?php echo esc_attr( $settings['router'] ); ?>"></td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="agwp-cart-callers"><?php esc_html_e( 'Agent sites that may fill a cart here', 'open-stall' ); ?></label></th>
+					<td><textarea id="agwp-cart-callers" class="large-text code" rows="3" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[cart_callers]" placeholder="https://shoparound.example"><?php echo esc_textarea( implode( "\n", (array) $settings['cart_callers'] ) ); ?></textarea>
+					<p class="description"><?php esc_html_e( 'One site address per line. Their assistants may put a product in a visitor\'s cart here: a window opens on your shop, and only the visitor\'s click adds it. Leave empty to share only reads.', 'open-stall' ); ?></p></td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="agwp-peers"><?php esc_html_e( 'Agent sites this site may call', 'open-stall' ); ?></label></th>
@@ -284,6 +334,7 @@ class AGWP_Admin {
 			'get_cart'          => __( 'see their own cart', 'open-stall' ),
 			'add_to_cart'       => __( 'add to their cart (they confirm first)', 'open-stall' ),
 			'set_cart_quantity' => __( 'change their cart (they confirm first)', 'open-stall' ),
+			'send_to_cart'      => __( 'put a product in a visitor\'s cart here, only after the visitor confirms in your shop\'s window', 'open-stall' ),
 		);
 		$out = array();
 		foreach ( $tools as $tool ) {

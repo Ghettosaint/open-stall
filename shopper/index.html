@@ -3,48 +3,92 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Shop Around: ask once, compare independent shops</title>
-    <meta name="description" content="Shop Around asks independent shops' own AI assistants about price, stock, shipping and returns, and compares their answers. You buy on the shop's site.">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Shop Around: ask once, every independent shop answers</title>
+    <meta name="description" content="Shop Around asks independent shops' own AI assistants about price, stock, shipping and returns, compares the answers and lets you buy on the shop's own site.">
     <link rel="stylesheet" href="shopper.css">
     <script type="module" src="site.js"></script>
   </head>
   <body>
-    <header class="hero">
-      <p class="kicker">An open agentic website</p>
-      <h1>Shop Around</h1>
-      <p class="lead">Ask once. Shop Around asks each shop's own assistant about price, stock, shipping and returns, then compares the answers. You buy on the shop's own site, in its own cart.</p>
+    <a class="skip" href="#assistant">Skip to the assistant</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="wordmark" href="./">Shop<span>Around</span></a>
+        <nav aria-label="Main">
+          <a href="#how">How it works</a>
+          <a href="#shops">Shops</a>
+          <a href="#owners">For shop owners</a>
+        </nav>
+      </div>
     </header>
 
     <main>
-      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask Shop Around</h2>
-        <p class="assistant-note">Your messages go to the AI provider you choose in the settings. Before Shop Around contacts a shop, you see a card and decide. Your key never goes to the shops.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load.</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <details class="assistant-settings">
-            <summary>AI model settings</summary>
-            <div data-ns-slot="settings"></div>
-          </details>
-          <details class="assistant-agents">
-            <summary>Agents and shops</summary>
-            <div data-ns-slot="agents"></div>
-          </details>
-          <div data-ns-slot="chat"></div>
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="kicker">An open agentic website</p>
+          <h1 id="hero-title">Ask once.<br>Every independent shop answers.</h1>
+          <p class="lead">Shop Around asks each shop's own assistant about price, stock, shipping and returns, puts the answers side by side, and sends you to buy on the shop's own site.</p>
+          <ol id="how" class="steps" aria-label="How it works">
+            <li><strong>You ask</strong><span>"Two linen hand towels under $25 each."</span></li>
+            <li><strong>Each shop answers</strong><span>From its own catalog, after you allow each one on a card.</span></li>
+            <li><strong>You choose</strong><span>Buy on the shop's site, in its own cart. No middleman, no fee.</span></li>
+          </ol>
+          <p class="privacy">Your AI key stays in your browser and never goes to the shops. Shop Around stores nothing.</p>
+        </div>
+
+        <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+          <div class="assistant-head">
+            <h2 id="assistant-heading">Ask Shop Around</h2>
+            <p id="assistant-status" role="status">Connecting the assistant…</p>
+          </div>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <details class="assistant-settings">
+              <summary>AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+            <details class="assistant-agents">
+              <summary>Agents and shops</summary>
+              <div data-ns-slot="agents"></div>
+            </details>
+            <div data-ns-slot="chat"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="board" class="board" aria-labelledby="board-title" hidden>
+        <div class="wrap">
+          <p class="kicker">Your comparison</p>
+          <h2 id="board-title"><span id="board-request"></span></h2>
+          <p id="board-summary" class="board-summary"></p>
+          <div id="board-offers" class="offers"></div>
+          <p class="board-note">Prices and stock come from each shop's own assistant at the time you asked. You pay on the shop's site.</p>
         </div>
       </section>
 
-      <section class="shops" aria-labelledby="shops-heading">
-        <h2 id="shops-heading">Shops on Shop Around</h2>
-        <p>Each shop runs WordPress with the Open Stall plugin, which publishes the shop's own assistant. No shop pays to be listed, and each one answers from its own catalog.</p>
-        <ul>
-          <li><a href="https://harbor.tororank.com/">Harbor Goods</a>, Varna: linen, ceramics and beeswax wraps.</li>
-          <li><a href="https://linen.tororank.com/">Linen and Clay</a>, Plovdiv: linen and pottery from a small studio.</li>
-          <li><a href="https://north.tororank.com/">North Loom</a>, Sofia: linen and wool textiles.</li>
-        </ul>
+      <section id="shops" class="shops wrap" aria-labelledby="shops-title">
+        <p class="kicker">On Shop Around</p>
+        <h2 id="shops-title">Independent shops, each with its own assistant</h2>
+        <div id="shop-cards" class="shop-cards"></div>
+      </section>
+
+      <section id="owners" class="owners" aria-labelledby="owners-title">
+        <div class="wrap owners-inner">
+          <div>
+            <p class="kicker">For shop owners</p>
+            <h2 id="owners-title">Run a WooCommerce shop? Open your stall to AI shoppers.</h2>
+          </div>
+          <div>
+            <p>Every shop here runs Open Stall, a free WordPress plugin. It gives your shop its own assistant and lets any shopping agent read your public products, prices, stock and policies, the way search engines read your pages. Agents never see a visitor's cart, and nothing goes into one without the visitor's click.</p>
+            <p>No platform fee, no ranking you pay for: your catalog answers for itself.</p>
+          </div>
+        </div>
       </section>
     </main>
 
-    <footer>Shop Around is a demo for the Open Agentic Web Challenge. The shops and products are made up.</footer>
+    <footer class="footer wrap">
+      <p>Shop Around is a demo for the Open Agentic Web Challenge. The shops and products are made up, and nothing is sold or shipped.</p>
+    </footer>
   </body>
 </html>

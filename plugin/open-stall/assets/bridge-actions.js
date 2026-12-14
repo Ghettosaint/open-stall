@@ -1,10 +1,14 @@
 // The actions this site shares with other agent sites, through its action bridge.
 // bridge/agent-manifest.json names this module. When another site's assistant calls this
-// site's network, the bridge loads it in a hidden frame on this site's origin. Each read
-// runs here, with this site's own code and REST API, and returns only what the public
-// pages show: articles, pages, products, prices and stock. Nothing here can see a
-// visitor's cart, and nothing here changes anything.
+// site's network, the bridge loads it on this site's origin: in a hidden frame for reads,
+// in its own window for the cart write.
+//
+// The reads return only what the public pages show (articles, pages, products, prices,
+// stock and policies) and are shared with every site. The cart write is shared only with
+// the sites the owner lists in Settings > Open Stall, and the visitor confirms it in the
+// shop's window.
 import { SiteActions } from "./site-actions.js";
+import { CartWindow } from "./cart-window.js";
 
 /**
  * Every site on the web may call these reads: they return only public data.
@@ -23,7 +27,7 @@ function shared(definition) {
 }
 
 /**
- * Register the shared reads with the bridge's registry.
+ * Register the shared reads, and the cart write when the owner allows some sites.
  *
  * :param actions: The runtime registry facade with a register(definition) method.
  */
@@ -31,7 +35,11 @@ export function registerActions(actions) {
   actions.register(shared(SiteActions.siteInfoAction()));
   actions.register(shared(SiteActions.searchContentAction()));
   actions.register(shared(SiteActions.readContentAction()));
-  if (globalThis.agwpConfig?.shop) {
+  const config = globalThis.agwpConfig || {};
+  if (config.shop) {
     actions.register(shared(SiteActions.searchProductsAction()));
+    if (Array.isArray(config.cartCallers) && config.cartCallers.length) {
+      actions.register(CartWindow.definition(config.cartCallers));
+    }
   }
 }

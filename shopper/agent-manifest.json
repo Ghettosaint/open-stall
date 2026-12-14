@@ -13,9 +13,9 @@
       ],
       "sample_queries": [
         "I need two linen hand towels under 25 dollars each. Who has them in stock?",
-        "Compare linen napkin sets: price per napkin, stock and shipping.",
+        "Linen napkins for a dinner for 6: compare price, stock and shipping.",
         "Which shop takes returns on opened items?",
-        "Can you buy the cheapest one for me with my card?"
+        "Put the cheapest in-stock hand towel in my cart."
       ]
     }
   ],
@@ -69,5 +69,13 @@
     "direct_byok": true,
     "direct_mcp_requires_cors": true,
     "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_shops",
+      "show_offers"
+    ]
   }
 }

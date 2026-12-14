@@ -52,6 +52,9 @@ class AGWP_Mount {
 			'runtime'  => AGWP_URL . 'runtime/',
 			'restRoot' => esc_url_raw( rest_url() ),
 			'siteName' => AGWP_Settings::get( 'site_name' ),
+			'accent'   => AGWP_Settings::get( 'theme_primary' ),
+			// The agent sites that may add to a visitor's cart here (bridge-actions.js).
+			'cartCallers' => AGWP_Network::shares_cart() ? array_values( (array) AGWP_Settings::get( 'cart_callers' ) ) : array(),
 			'shop'     => null,
 		);
 		if ( AGWP_Settings::has_shop() ) {
