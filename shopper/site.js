@@ -1,7 +1,11 @@
 // Boots the browser runtime in the page's assistant section. The manifest, network and
 // runtime are in this folder.
-import { ChatFollow } from "./chat-follow.js";
-import { SHOPS } from "./site-actions.js";
+//
+// Cloudflare keeps .js and .css for a day, so every changed file needs a new address:
+// raise ?v= here, in index.html and in agent-manifest.json, and name the runtime folder
+// after the runtime's commit.
+import { ChatFollow } from "./chat-follow.js?v=0.6.0";
+import { SHOPS } from "./site-actions.js?v=0.6.0";
 
 /**
  * Mounts the Shop Around assistant.
@@ -61,10 +65,10 @@ class ShopAround {
     const status = document.querySelector("#assistant-status");
     const base = new URL("./", import.meta.url).href;
     try {
-      const { boot } = await import("./runtime/index.js");
+      const { boot } = await import("./runtime-0fcb116/index.js");
       const booted = await boot("#agent-app", {
         originUrl: base,
-        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href,
+        sandboxWorkerUrl: new URL("runtime-0fcb116/sandbox-worker.js", base).href,
       });
       ChatFollow.start(document.querySelector("#agent-app"));
       const engine = booted.engine;
