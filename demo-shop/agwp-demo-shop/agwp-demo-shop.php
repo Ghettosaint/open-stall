@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Agentic WP Demo Shop
  * Description:       Fills a WooCommerce site with one of three made-up test shops (articles, pages and products) for trying Agentic WP. Remove it when you are done.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -135,6 +135,13 @@ class AGWP_Demo_Shop {
 			update_option( 'woocommerce_store_address', $shop['address'] );
 			update_option( 'woocommerce_store_city', $shop['city'] );
 			update_option( 'woocommerce_currency', 'USD' );
+			// Prices as "$16.00", whatever the site's language suggests.
+			update_option( 'woocommerce_currency_pos', 'left' );
+			update_option( 'woocommerce_price_decimal_sep', '.' );
+			update_option( 'woocommerce_price_thousand_sep', ',' );
+			update_option( 'woocommerce_price_num_decimals', '2' );
+			// An empty review form on every product looks unfinished in a demo.
+			update_option( 'woocommerce_enable_reviews', 'no' );
 		}
 		if ( class_exists( 'WC_Install' ) ) {
 			// The shop, cart and checkout pages, when WooCommerce has not made them yet.
@@ -171,10 +178,60 @@ class AGWP_Demo_Shop {
 				++$counts['products'];
 			}
 		}
+		if ( class_exists( 'WC_Product_Simple' ) ) {
+			self::describe_products( $shop );
+		}
 		if ( '' !== $shop_id ) {
 			$counts['photos'] = self::attach_photos( $shop_id, $shop );
 		}
 		return $counts;
+	}
+
+	/**
+	 * Put each product in a category by what it is, and give it a longer description with
+	 * care notes when it has none. Products already described keep their text.
+	 *
+	 * @param array $shop The shop from data.php.
+	 */
+	public static function describe_products( $shop ) {
+		$kinds = array(
+			'Linen'    => array( '/towel|napkin/i', "Made of linen, which dries fast and gets softer with every wash.\n\nCare: wash at 30 to 40 degrees with a mild detergent and no fabric softener. Dry on a line or on low heat." ),
+			'Ceramics' => array( '/mug|bowl/i', "Thrown in stoneware and fired hot, so it holds heat and stands daily use.\n\nCare: safe in the dishwasher and the microwave. Hand washing keeps the glaze matte for longer." ),
+			'Kitchen'  => array( '/wrap/i', "Organic cotton coated in beeswax, a reusable stand-in for cling film for bread, cheese and fruit. Not for raw meat.\n\nCare: rinse in cool water with a little soap and let it dry. Lasts about a year, then compost it." ),
+			'Wool'     => array( '/throw|wool/i', "Soft lambswool, woven for warm evenings on the sofa or at the foot of the bed.\n\nCare: air it often, wash by hand in cold water with wool soap, and dry it flat." ),
+		);
+		foreach ( $shop['products'] as $p ) {
+			$ids = get_posts(
+				array(
+					'post_type'      => 'product',
+					'post_status'    => 'publish',
+					'title'          => $p[0],
+					'posts_per_page' => 1,
+					'fields'         => 'ids',
+				)
+			);
+			$product = $ids ? wc_get_product( $ids[0] ) : null;
+			if ( ! $product ) {
+				continue;
+			}
+			foreach ( $kinds as $category => $kind ) {
+				if ( ! preg_match( $kind[0], $p[0] ) ) {
+					continue;
+				}
+				$term = term_exists( $category, 'product_cat' );
+				if ( ! $term ) {
+					$term = wp_insert_term( $category, 'product_cat' );
+				}
+				if ( ! is_wp_error( $term ) ) {
+					$product->set_category_ids( array( (int) $term['term_id'] ) );
+				}
+				if ( '' === trim( $product->get_description() ) ) {
+					$product->set_description( $p[4] . "\n\n" . $kind[1] );
+				}
+				$product->save();
+				break;
+			}
+		}
 	}
 
 	/**
