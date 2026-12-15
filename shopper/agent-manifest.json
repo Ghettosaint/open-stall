@@ -20,7 +20,8 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
+    "base_url": "https://harbor.tororank.com/wp-json/open-stall/v1/llm",
+    "publisher_funded": true,
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
@@ -72,7 +73,7 @@
   },
   "actions": {
     "version": 1,
-    "module": "./site-actions.js?v=0.6.0",
+    "module": "./site-actions.js?v=0.7.0",
     "agentTools": [
       "get_shops",
       "show_offers"

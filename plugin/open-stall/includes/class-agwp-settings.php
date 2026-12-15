@@ -200,8 +200,10 @@ class AGWP_Settings {
 		$clean['cart_callers'] = array_values( array_unique( $clean['cart_callers'] ) );
 
 		$clean['paid_ai'] = ! empty( $input['paid_ai'] );
-		$paid_router      = isset( $input['paid_ai_router'] ) ? esc_url_raw( trim( wp_unslash( $input['paid_ai_router'] ) ), array( 'https' ) ) : '';
-		$clean['paid_ai_router'] = '' !== $paid_router ? untrailingslashit( $paid_router ) : $defaults['paid_ai_router'];
+		$paid_router      = isset( $input['paid_ai_router'] ) ? esc_url_raw( trim( wp_unslash( $input['paid_ai_router'] ) ), array( 'https', 'http' ) ) : '';
+		// The shop's key goes to this address, so plain http only on this computer.
+		$paid_router_ok          = 'https' === wp_parse_url( $paid_router, PHP_URL_SCHEME ) || self::is_local_url( $paid_router );
+		$clean['paid_ai_router'] = $paid_router_ok ? untrailingslashit( $paid_router ) : $defaults['paid_ai_router'];
 		$paid_model              = isset( $input['paid_ai_model'] ) ? trim( sanitize_text_field( wp_unslash( $input['paid_ai_model'] ) ) ) : '';
 		$clean['paid_ai_model']  = preg_match( '#^[A-Za-z0-9._:/@-]{1,120}$#', $paid_model ) ? $paid_model : '';
 		$clean['paid_ai_daily']       = isset( $input['paid_ai_daily'] ) ? max( 0, min( 100000, (int) $input['paid_ai_daily'] ) ) : $defaults['paid_ai_daily'];

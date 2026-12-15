@@ -29,9 +29,50 @@ class AGWP_Proxy {
 	const MAX_BODY = 262144;
 
 	/**
-	 * The max_tokens the proxy sets on every call.
+	 * The max_tokens the proxy sets on every call. Models that think before they answer,
+	 * such as Claude Haiku 5.5, spend part of it on thinking.
 	 */
-	const MAX_TOKENS = 1500;
+	const MAX_TOKENS = 4000;
+
+	/**
+	 * The request fields passed on. Anything else is dropped, so a visitor cannot switch on
+	 * paid extras at the provider.
+	 */
+	const FIELDS = array( 'messages', 'tools', 'tool_choice', 'stream' );
+
+	/**
+	 * The option with the provider's last refusal, shown to the owner in Settings.
+	 */
+	const LAST_ERROR = 'agwp_paid_ai_last_error';
+
+	/**
+	 * Cloudflare's addresses (cloudflare.com/ips, read 2026-12-15). Behind Cloudflare every
+	 * visitor arrives from one of these, with their own address in CF-Connecting-IP.
+	 */
+	const CLOUDFLARE = array(
+		'173.245.48.0/20',
+		'103.21.244.0/22',
+		'103.22.200.0/22',
+		'103.31.4.0/22',
+		'141.101.64.0/18',
+		'108.162.192.0/18',
+		'190.93.240.0/20',
+		'188.114.96.0/20',
+		'197.234.240.0/22',
+		'198.41.128.0/17',
+		'162.158.0.0/15',
+		'104.16.0.0/13',
+		'104.24.0.0/14',
+		'172.64.0.0/13',
+		'131.0.72.0/22',
+		'2400:cb00::/32',
+		'2606:4700::/32',
+		'2803:f800::/32',
+		'2405:b500::/32',
+		'2405:8100::/32',
+		'2a06:98c0::/29',
+		'2c0f:f248::/32',
+	);
 
 	/**
 	 * Hook into WordPress.
@@ -121,18 +162,81 @@ class AGWP_Proxy {
 		if ( strlen( $raw ) > self::MAX_BODY ) {
 			self::refuse( 413, __( 'This request is too long for the site\'s free allowance. Start a new chat, or add your own key in AI model settings.', 'open-stall' ) );
 		}
-		$body = json_decode( $raw, true );
-		if ( ! is_array( $body ) || empty( $body['messages'] ) ) {
+		// Decoded as objects, not arrays: an empty {} in a tool's schema must stay {}.
+		$sent = json_decode( $raw );
+		if ( ! is_object( $sent ) || empty( $sent->messages ) || ! is_array( $sent->messages ) ) {
 			self::refuse( 400, __( 'The request was not understood.', 'open-stall' ) );
 		}
 		if ( ! self::count_call() ) {
 			self::refuse( 429, __( 'Today\'s free allowance on this site is used up. To keep going, add your own key in AI model settings.', 'open-stall' ) );
 		}
 		// Only the site's own model, whatever the browser asked for.
-		$body['model']      = AGWP_Settings::get( 'paid_ai_model' ) ? AGWP_Settings::get( 'paid_ai_model' ) : AGWP_Settings::get( 'model' );
-		$body['max_tokens'] = self::MAX_TOKENS;
-		unset( $body['max_completion_tokens'] );
+		$body = array(
+			'model'      => self::model(),
+			'max_tokens' => self::MAX_TOKENS,
+		);
+		foreach ( self::FIELDS as $field ) {
+			if ( isset( $sent->$field ) ) {
+				$body[ $field ] = $sent->$field;
+			}
+		}
 		self::forward( $body );
+	}
+
+	/**
+	 * Return the model the site pays for.
+	 *
+	 * @return string The model name.
+	 */
+	public static function model() {
+		$model = AGWP_Settings::get( 'paid_ai_model' );
+		return $model ? $model : AGWP_Settings::get( 'model' );
+	}
+
+	/**
+	 * Return the visitor's address: the one Cloudflare reports when the call comes from
+	 * Cloudflare, otherwise the connection's own. Anyone else could make that header up.
+	 *
+	 * @return string The address.
+	 */
+	private static function visitor_ip() {
+		$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$sent   = isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) : '';
+		if ( '' === $sent || ! filter_var( $sent, FILTER_VALIDATE_IP ) ) {
+			return $remote;
+		}
+		foreach ( self::CLOUDFLARE as $range ) {
+			if ( self::in_range( $remote, $range ) ) {
+				return $sent;
+			}
+		}
+		return $remote;
+	}
+
+	/**
+	 * Tell whether an address is in a range.
+	 *
+	 * @param string $ip    The address, IPv4 or IPv6.
+	 * @param string $range The range, such as 104.16.0.0/13.
+	 * @return bool True when it is.
+	 */
+	public static function in_range( $ip, $range ) {
+		list( $base, $bits ) = explode( '/', $range );
+		$address = filter_var( $ip, FILTER_VALIDATE_IP ) ? inet_pton( $ip ) : false;
+		$network = inet_pton( $base );
+		if ( false === $address || strlen( $address ) !== strlen( $network ) ) {
+			return false;
+		}
+		$bytes = intdiv( (int) $bits, 8 );
+		$rest  = (int) $bits % 8;
+		if ( substr( $address, 0, $bytes ) !== substr( $network, 0, $bytes ) ) {
+			return false;
+		}
+		if ( 0 === $rest ) {
+			return true;
+		}
+		$mask = 0xFF << ( 8 - $rest ) & 0xFF;
+		return ( ord( $address[ $bytes ] ) & $mask ) === ( ord( $network[ $bytes ] ) & $mask );
 	}
 
 	/**
@@ -143,7 +247,7 @@ class AGWP_Proxy {
 	private static function count_call() {
 		$day      = gmdate( 'Ymd' );
 		$site_key = 'agwp_paid_ai_' . $day;
-		$ip       = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+		$ip       = self::visitor_ip();
 		$ip_key   = 'agwp_paid_ai_ip_' . md5( $ip . $day );
 		$site     = (int) get_transient( $site_key );
 		$visitor  = (int) get_transient( $ip_key );
@@ -156,7 +260,9 @@ class AGWP_Proxy {
 	}
 
 	/**
-	 * Send the call to the provider with the shop's key and stream the reply unchanged.
+	 * Send the call to the provider with the shop's key and stream the reply unchanged. A
+	 * refusal from the provider is about the shop's key or credit, so the visitor gets a
+	 * short message and the owner sees the provider's own words in Settings.
 	 *
 	 * @param array $body The OpenAI-format body.
 	 */
@@ -165,12 +271,14 @@ class AGWP_Proxy {
 		while ( ob_get_level() > 0 ) {
 			ob_end_clean();
 		}
-		$stream = ! empty( $body['stream'] );
-		header( 'Content-Type: ' . ( $stream ? 'text/event-stream' : 'application/json' ) );
-		header( 'Cache-Control: no-cache' );
-		header( 'X-Accel-Buffering: no' );
-		$curl = curl_init( $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_init -- streaming needs cURL.
-		curl_setopt_array(
+		$reply = (object) array(
+			'status'  => 0,
+			'started' => false,
+			'error'   => '',
+		);
+		$type  = empty( $body['stream'] ) ? 'application/json' : 'text/event-stream';
+		$curl  = curl_init( $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_init -- streaming needs cURL.
+		curl_setopt_array( // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt_array
 			$curl,
 			array(
 				CURLOPT_POST           => true,
@@ -180,29 +288,85 @@ class AGWP_Proxy {
 					'Authorization: Bearer ' . self::key(),
 					'HTTP-Referer: ' . home_url( '/' ),
 					'X-Title: ' . AGWP_Settings::get( 'site_name' ),
+					// No "100 Continue" round trip before the body.
+					'Expect:',
 				),
+				CURLOPT_CONNECTTIMEOUT => 15,
 				CURLOPT_TIMEOUT        => 120,
-				CURLOPT_WRITEFUNCTION  => static function ( $handle, $chunk ) {
+				CURLOPT_HEADERFUNCTION => static function ( $handle, $line ) use ( $reply ) {
+					if ( preg_match( '/^HTTP\/\S+\s+(\d{3})/', $line, $match ) ) {
+						$reply->status = (int) $match[1];
+					}
+					return strlen( $line );
+				},
+				CURLOPT_WRITEFUNCTION  => static function ( $handle, $chunk ) use ( $reply, $type ) {
+					if ( 200 !== $reply->status ) {
+						$reply->error = substr( $reply->error . $chunk, 0, 2000 );
+						return strlen( $chunk );
+					}
+					if ( ! $reply->started ) {
+						$reply->started = true;
+						status_header( 200 );
+						header( 'Content-Type: ' . $type );
+						header( 'Cache-Control: no-cache, no-transform' );
+						header( 'X-Accel-Buffering: no' );
+					}
 					echo $chunk; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the provider's reply, passed on unchanged.
 					flush();
 					return strlen( $chunk );
 				},
-				CURLOPT_HEADERFUNCTION => static function ( $handle, $line ) {
-					if ( preg_match( '/^HTTP\/\S+\s+(\d{3})/', $line, $match ) ) {
-						status_header( (int) $match[1] );
-					}
-					return strlen( $line );
-				},
 			)
 		);
-		$ok = curl_exec( $curl ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_exec
-		if ( false === $ok ) {
-			status_header( 502 );
-			// Plain text: the chat shows it as written.
-			echo wp_strip_all_tags( __( 'The site\'s AI provider did not answer. Try again in a minute.', 'open-stall' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- text/plain.
+		curl_exec( $curl ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_exec
+		$failure = curl_error( $curl ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_error
+		if ( $reply->started ) {
+			if ( get_option( self::LAST_ERROR ) ) {
+				delete_option( self::LAST_ERROR );
+			}
+			exit;
 		}
-		curl_close( $curl ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_close
-		exit;
+		self::remember_error( $reply->status, $reply->error, $failure );
+		if ( 429 === $reply->status || $reply->status >= 500 || 0 === $reply->status ) {
+			self::refuse( 503, __( 'The AI this site pays for is busy. Try again in a minute, or add your own key in AI model settings.', 'open-stall' ) );
+		}
+		self::refuse( 503, __( 'The AI this site pays for is not available right now. To keep going, add your own key in AI model settings.', 'open-stall' ) );
+	}
+
+	/**
+	 * Keep the provider's refusal for the owner. Keys in the text are blanked.
+	 *
+	 * @param int    $status  The provider's HTTP status, 0 when it did not answer.
+	 * @param string $text    The provider's reply.
+	 * @param string $failure cURL's error, if any.
+	 */
+	private static function remember_error( $status, $text, $failure ) {
+		$json    = json_decode( $text );
+		$message = isset( $json->error->message ) && is_string( $json->error->message ) ? $json->error->message : ( '' !== $text ? $text : $failure );
+		$message = str_replace( self::key(), '…', $message );
+		$message = preg_replace( '/\b(sk|otk|gsk)[-_][A-Za-z0-9_-]{8,}/', '…', wp_strip_all_tags( $message ) );
+		update_option(
+			self::LAST_ERROR,
+			array(
+				'time'    => time(),
+				'status'  => $status,
+				'message' => mb_substr( $message, 0, 300 ),
+			),
+			false
+		);
+	}
+
+	/**
+	 * Return the provider's last refusal as text for the owner.
+	 *
+	 * @return string The text, or "" when the last call worked.
+	 */
+	public static function last_error() {
+		$error = get_option( self::LAST_ERROR );
+		if ( ! is_array( $error ) ) {
+			return '';
+		}
+		/* translators: 1: time ago, 2: HTTP status, 3: the provider's message */
+		return sprintf( __( 'The last call failed %1$s ago (HTTP %2$d). The provider said: %3$s', 'open-stall' ), human_time_diff( $error['time'] ), $error['status'], $error['message'] );
 	}
 
 	/**

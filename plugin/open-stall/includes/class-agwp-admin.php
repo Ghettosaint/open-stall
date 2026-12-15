@@ -242,7 +242,10 @@ class AGWP_Admin {
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Shop pays for AI', 'open-stall' ); ?></th>
 				<td><label><input type="checkbox" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai]" value="1" <?php checked( $settings['paid_ai'] ); ?>> <?php esc_html_e( 'Visitors can chat without a key', 'open-stall' ); ?></label>
-				<p class="description"><?php echo esc_html( AGWP_Proxy::enabled() ? __( 'On: the manifest points to this site\'s AI proxy.', 'open-stall' ) : __( 'Off, or no key saved yet.', 'open-stall' ) ); ?></p></td>
+				<p class="description"><?php echo esc_html( AGWP_Proxy::enabled() ? __( 'On: the manifest points to this site\'s AI proxy.', 'open-stall' ) : __( 'Off, or no key saved yet.', 'open-stall' ) ); ?></p>
+				<?php if ( AGWP_Proxy::enabled() && '' !== AGWP_Proxy::last_error() ) : ?>
+				<p style="color:#b32d2e"><?php echo esc_html( AGWP_Proxy::last_error() ); ?></p>
+				<?php endif; ?></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="agwp-paid-key"><?php esc_html_e( 'Provider API key', 'open-stall' ); ?></label></th>
@@ -255,12 +258,12 @@ class AGWP_Admin {
 			<tr>
 				<th scope="row"><label for="agwp-paid-router"><?php esc_html_e( 'Provider address', 'open-stall' ); ?></label></th>
 				<td><input type="url" id="agwp-paid-router" class="regular-text code" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai_router]" value="<?php echo esc_attr( $settings['paid_ai_router'] ); ?>">
-				<p class="description"><?php esc_html_e( 'Any OpenAI-compatible router, such as OpenRouter or Otari.', 'open-stall' ); ?></p></td>
+				<p class="description"><?php esc_html_e( 'Any provider that takes the OpenAI format: https://openrouter.ai/api/v1, https://api.anthropic.com/v1 for Claude, https://api.otari.ai/api/v1.', 'open-stall' ); ?></p></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="agwp-paid-model"><?php esc_html_e( 'Model', 'open-stall' ); ?></label></th>
 				<td><input type="text" id="agwp-paid-model" class="regular-text code" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai_model]" value="<?php echo esc_attr( $settings['paid_ai_model'] ); ?>" placeholder="<?php echo esc_attr( $settings['model'] ); ?>">
-				<p class="description"><?php esc_html_e( 'The only model the proxy calls. Pick a small, cheap one that supports tool calls.', 'open-stall' ); ?></p></td>
+				<p class="description"><?php esc_html_e( 'The only model the proxy calls, by the name your provider uses. Pick a small, cheap one that supports tool calls, such as claude-haiku-5-5 with a Claude key.', 'open-stall' ); ?></p></td>
 			</tr>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Daily limits', 'open-stall' ); ?></th>

@@ -302,7 +302,7 @@ class AGWP_Network {
 				'description'    => self::description(),
 				'sample_queries' => self::sample_queries(),
 			),
-			'llm_config'   => array( 'model_name' => ( AGWP_Proxy::enabled() && AGWP_Settings::get( 'paid_ai_model' ) ) ? AGWP_Settings::get( 'paid_ai_model' ) : AGWP_Settings::get( 'model' ) ),
+			'llm_config'   => array( 'model_name' => AGWP_Proxy::enabled() ? AGWP_Proxy::model() : AGWP_Settings::get( 'model' ) ),
 			'max_steps'    => self::MAX_STEPS,
 			'cruse'        => array( 'version' => 1 ),
 			'commondefs'   => array(
