@@ -94,7 +94,13 @@ class AGWP_Mount {
 		</h2>
 		<button type="button" class="agwp-close" aria-label="<?php esc_attr_e( 'Close the assistant', 'open-stall' ); ?>">&times;</button>
 	</header>
-	<p class="agwp-note"><?php esc_html_e( 'Your messages and the pages the assistant reads go to the AI provider you choose in the settings. You confirm anything that cannot be undone.', 'open-stall' ); ?></p>
+	<p class="agwp-note"><?php
+	echo esc_html(
+		AGWP_Proxy::enabled()
+			? __( 'Free to use: this site pays for the AI. Your messages and the pages the assistant reads go through this site to its AI provider. You confirm every change to your cart.', 'open-stall' )
+			: __( 'Your messages and the pages the assistant reads go to the AI provider you choose in the settings. You confirm every change to your cart.', 'open-stall' )
+	);
+	?></p>
 	<p id="assistant-status" role="status"><?php esc_html_e( 'The assistant loads when you open it.', 'open-stall' ); ?></p>
 	<div id="agent-app">
 		<div data-ns-slot="header"></div>
