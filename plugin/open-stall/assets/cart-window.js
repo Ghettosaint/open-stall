@@ -4,7 +4,7 @@
 // there, and only the visitor's click adds it, to the same cart the shop's pages use.
 // The visitor can go straight on to checkout in that window. Nothing personal is asked
 // for or returned.
-import { SiteApi } from "./site-actions.js";
+import { SiteApi } from "./site-actions.js?ver=0.6.2";
 
 const CONFIG = globalThis.agwpConfig || {};
 
@@ -21,7 +21,7 @@ export class CartWindow {
   static definition(callers) {
     return {
       name: "send_to_cart",
-      description: "Add a product from this shop to the visitor's cart here. Call it only when the visitor has chosen this shop and asked to buy, with a product id from website_search_products. A window opens on this shop, where the visitor sees the product and price and confirms, so never ask for names, emails, addresses or payment. It returns once the visitor has confirmed or cancelled: with ok true the product is in their cart at this shop and they can check out in that window. Returns what was added, the cart total and the checkout link, or ok false with the reason, such as the visitor cancelling.",
+      description: "Add a product from this shop to the visitor's cart here. Call it only when the visitor has chosen this shop and asked to buy, with a product id from website_search_products. A window opens on this shop, where the visitor sees the product and price and confirms, so never ask for names, emails, addresses or payment. It returns once the visitor has confirmed or cancelled: with ok true the product is in their cart at this shop and they can check out in that window. Returns what was added, its price and the checkout link, never what else is in the cart, or ok false with the reason, such as the visitor cancelling.",
       effect: "write",
       availability: "bridge",
       callerOrigins: callers,
@@ -139,8 +139,8 @@ export class CartWindow {
     const details = CartWindow.el("div", "", "cw-details");
     details.append(CartWindow.el("h2", SiteApi.text(state.product.name)));
     details.append(CartWindow.el("p", `${CartWindow.money(state.product.prices)} each × ${state.args.quantity}`));
-    const total = (Number(state.product.prices.price) * state.args.quantity) / 10 ** Number(state.product.prices.currency_minor_unit ?? 2);
-    details.append(CartWindow.el("p", `Total before shipping: ${state.product.prices.currency_prefix || ""}${total.toFixed(2)}${state.product.prices.currency_suffix || ""}`, "cw-total"));
+    state.addedTotal = CartWindow.money({ ...state.product.prices, price: Number(state.product.prices.price) * state.args.quantity });
+    details.append(CartWindow.el("p", `Total before shipping: ${state.addedTotal}`, "cw-total"));
     card.append(details);
     main.append(card);
     const status = CartWindow.el("p", "", "cw-status");
@@ -188,12 +188,13 @@ export class CartWindow {
       links.append(checkout, close);
       main.append(links);
       checkout.focus();
+      // Only what was just added goes back. What else is in the cart stays between the
+      // visitor and this shop.
       CartWindow.finish(state, {
         ok: true,
         added: SiteApi.text(state.product.name),
         quantity: state.args.quantity,
-        cart_items: cart.items_count,
-        cart_total: cartTotal,
+        added_total: state.addedTotal,
         checkout_url: CONFIG.shop?.checkoutUrl || "",
         cart_url: CONFIG.shop?.cartUrl || "",
       });

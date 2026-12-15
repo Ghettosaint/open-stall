@@ -53,7 +53,7 @@ class AGWP_Check {
 		$items[] = self::json_file( __( 'Bridge manifest', 'open-stall' ), self::fetch( $home . 'bridge/agent-manifest.json' ), false );
 		$items[] = self::script( AGWP_URL . 'runtime/index.js', __( 'Assistant scripts', 'open-stall' ) );
 		$items[] = self::script( AGWP_URL . 'runtime/generated/graph.gen.js', __( 'Assistant scripts in subfolders', 'open-stall' ) );
-		$items[] = self::script( AGWP_URL . 'assets/site-actions.js', __( 'Site actions', 'open-stall' ) );
+		$items[] = self::script( AGWP_URL . 'assets/site-actions.js?ver=' . AGWP_VERSION, __( 'Site actions', 'open-stall' ) );
 
 		return array(
 			'time'  => time(),

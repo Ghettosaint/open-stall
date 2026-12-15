@@ -181,7 +181,10 @@ class AGWP_Admin {
 					<?php
 					if ( $settings['share_reads'] ) {
 						echo esc_html( self::describe_tools( AGWP_Network::shared_tools() ) );
-						echo '<br><span class="description">' . esc_html__( 'Only what your public pages already show. They never see a visitor\'s cart, and they cannot change anything here.', 'open-stall' ) . '</span>';
+						$note = empty( $settings['cart_callers'] )
+							? __( 'Only what your public pages already show. They never see a visitor\'s cart, and they cannot change anything here.', 'open-stall' )
+							: __( 'They read only what your public pages already show and never see a visitor\'s cart. The sites you listed under "Advanced" can ask to add a product, and only the visitor\'s own click in your shop\'s window adds it.', 'open-stall' );
+						echo '<br><span class="description">' . esc_html( $note ) . '</span>';
 					} else {
 						esc_html_e( 'Nothing. Sharing is off, so other agents can only read your assistant\'s description.', 'open-stall' );
 					}

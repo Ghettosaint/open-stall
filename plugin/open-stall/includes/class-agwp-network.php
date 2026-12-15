@@ -202,7 +202,7 @@ class AGWP_Network {
 			'actions'       => array(
 				'version'    => 1,
 				// Served as a static file from the plugin's folder, on this site's origin.
-				'module'     => AGWP_URL . 'assets/site-actions.js',
+				'module'     => AGWP_URL . 'assets/site-actions.js?ver=' . AGWP_VERSION,
 				'bridge'     => './bridge/action-bridge.html',
 				'agentTools' => self::agent_tools(),
 			),
@@ -273,7 +273,7 @@ class AGWP_Network {
 		if ( AGWP_Settings::get( 'share_reads' ) ) {
 			$manifest['actions'] = array(
 				'version' => 1,
-				'module'  => AGWP_URL . 'assets/bridge-actions.js',
+				'module'  => AGWP_URL . 'assets/bridge-actions.js?ver=' . AGWP_VERSION,
 			);
 		}
 		return $manifest;

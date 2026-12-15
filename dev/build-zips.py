@@ -43,6 +43,19 @@ def build(folder: Path, main: str) -> Path:
     return target
 
 
+def check_script_versions(folder: Path, main: str) -> None:
+    """Stop when a script imports another under an old ?ver=.
+
+    Caches such as Cloudflare keep .js files for a day, so each release needs new
+    addresses: the PHP adds ?ver=, and the imports in assets/*.js must carry the same one.
+    """
+    expected = version(folder / main)
+    for path in sorted((folder / "assets").glob("*.js")):
+        for name, found in re.findall(r'from "\./([\w-]+\.js)(?:\?ver=([^"]+))?"', path.read_text(encoding="utf-8")):
+            if found != expected:
+                raise SystemExit(f"{path.name} imports {name} with ?ver={found or 'none'}, but the plugin is {expected}")
+
+
 def build_site(folder: Path, name: str) -> Path:
     """Zip a static site's files at the top level and return the ZIP's path."""
     target = DIST / name
@@ -55,6 +68,7 @@ def build_site(folder: Path, name: str) -> Path:
 
 def main() -> None:
     DIST.mkdir(exist_ok=True)
+    check_script_versions(*PLUGINS[0])
     targets = [build(folder, main_file) for folder, main_file in PLUGINS]
     targets.append(build_site(ROOT / "shopper", "shop-around.zip"))
     for target in targets:
