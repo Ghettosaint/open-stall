@@ -73,10 +73,11 @@
   },
   "actions": {
     "version": 1,
-    "module": "./site-actions.js?v=0.7.0",
+    "module": "./site-actions.js?v=0.7.2",
     "agentTools": [
       "get_shops",
-      "show_offers"
+      "show_offers",
+      "get_offers"
     ]
   }
 }

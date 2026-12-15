@@ -2,8 +2,10 @@
 // "actions.module"; the runtime offers each one to the model as website_<name>.
 //
 // get_shops reads the shops this page lists. show_offers puts the offers the shops gave
-// on the page, as cards the visitor can scan and buy from on each shop's own site. Both
-// change no data: show_offers only redraws the comparison board.
+// on the page, as cards the visitor can scan and buy from on each shop's own site.
+// get_offers reads that board back: the chat keeps only the assistant's words between
+// messages, so this is where it finds the exact product when the visitor says "put the
+// cheapest one in my cart". None of them changes any data outside this page.
 
 /**
  * The shops on Shop Around. Each runs WordPress with the Open Stall plugin.
@@ -42,6 +44,11 @@ export const SHOPS = [
  * Draws the comparison board.
  */
 export class Board {
+  /**
+   * What the board shows now: the request and its offers, or null.
+   */
+  static current = null;
+
   /**
    * Keep only http(s) links, so a shop's reply cannot inject another scheme.
    *
@@ -133,6 +140,7 @@ export class Board {
       card.append(body);
       list.append(card);
     }
+    Board.current = { request: args.request, offers: args.offers };
     board.hidden = false;
     board.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
@@ -171,6 +179,7 @@ class SiteActions {
               required: ["shop", "product", "price", "in_stock"],
               properties: {
                 shop: { type: "string", maxLength: 60 },
+                product_id: { type: "integer", minimum: 1, description: "The product id the shop gave." },
                 product: { type: "string", maxLength: 120 },
                 price: { type: "number", minimum: 0, description: "Price per item as the shop gave it." },
                 currency: { type: "string", maxLength: 8 },
@@ -189,6 +198,15 @@ class SiteActions {
         Board.render(args);
         return { ok: true, shown: args.offers.length };
       },
+    });
+    actions.register({
+      name: "get_offers",
+      description: "Read the offers now on this page's comparison board, with each one's shop, product id, full product name, price and links. Use it when the visitor refers to an offer you already showed, such as asking to put one in their cart. Changes nothing.",
+      effect: "read",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: () => (Board.current
+        ? { ok: true, request: Board.current.request, offers: Board.current.offers.map(({ image, note, ...offer }) => offer) }
+        : { ok: false, reason: "The board is empty. Ask the shops first." }),
     });
   }
 }

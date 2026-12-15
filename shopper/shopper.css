@@ -70,7 +70,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.0
 body > dialog h2 { margin: 0 0 12px; font: 700 1.25em var(--font); }
 body > dialog button { margin-right: 8px; }
 
-.board { background: var(--ink); color: #f3f1ea; padding: clamp(40px, 6vw, 72px) 0; }
+.board { scroll-margin-top: 56px; background: var(--ink); color: #f3f1ea; padding: clamp(40px, 6vw, 72px) 0; }
 .board .kicker { color: #8fd3c7; }
 .board h2 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); color: #fff; }
 .board-summary { font-size: 1.1rem; color: #d8d6cf; max-width: 46em; margin: 12px 0 28px; }
