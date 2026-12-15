@@ -1,76 +1,165 @@
 # Open Stall
 
-A WordPress plugin that turns a WordPress or WooCommerce site into an open agentic
-website, as defined by the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
-Working name; built for the Open Agentic Web Challenge.
+Open Stall is a WordPress plugin. It opens a WooCommerce shop to AI shoppers.
 
-## What it does now (0.4.0)
+Today a shop's chatbot only talks to people who are already on the shop's site. With
+Open Stall, any shopping agent on the web can ask the shop what it sells, what it costs,
+if it is in stock and how returns work. The shop answers from its own catalog. The
+visitor buys on the shop's own site.
 
-- Publishes `agent-manifest.json`, `<network>.network.json`, `links.json`, `agent-mcp.json`,
-  `.well-known/nsdeploy.json`, `.well-known/nsdeploy-agent.json` and `bridge/` at the
-  site's root, with `Access-Control-Allow-Origin: *` on the JSON files.
-- Adds an "Ask <site>" button and panel to every front-end page. The runtime loads on the
-  first open. The visitor connects their own AI provider (Otari, OpenRouter or any
-  OpenAI-compatible router).
-- Two agents: `site_assistant` (front) and `content_librarian`, which searches and reads
-  articles and pages.
-- Site actions, through the site's own REST API on the same origin:
-  `get_site_info`, `search_content`, `read_content`, and with WooCommerce
-  `search_products`, `get_cart`, `add_to_cart`, `set_cart_quantity`.
-- Asks the visitor before every cart change (spec §3.1), with a dialog that shows the
-  product, price and quantity. The runtime is changed for this; see `runtime/CHANGES.txt`.
-- Shares its public reads (site info, articles, pages, product search) with every other
-  agent site through `bridge/`. Product results carry a `cart_link` that opens the shop's
-  own cart with the product added.
-- Settings > Open Stall: what the site publishes, what visitors and other agents can do,
-  the settings, and a check that reads the public files the way another agent site does
-  and says what to fix.
-- Passes `check_partner.mjs` from the agentic-web repo.
+We also built Shop Around, a neutral site that works for the buyer. You ask once. It asks
+three independent shops, shows their offers side by side and can have the shop you pick
+put the product in your cart.
 
-## Shop Around
+Both follow the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
+They were built for the Open Agentic Web Challenge.
 
-`shopper/` is a static demo site that works for the buyer. Its agent asks every shop
-that runs the plugin, after a consent card for each, and compares price and stock in one
-table. The buyer follows a cart link and buys on the shop's own site.
+## Try it
 
-## Demo Shop helper
+No AI key and no account needed. The demo pays for the AI, within a daily limit.
 
-`demo-shop/agwp-demo-shop/` is a small plugin that fills a WooCommerce site with one of
-three made-up test shops (Tools > Demo shop). The local blueprints use the same data.
+1. Open [shoparound.tororank.com](https://shoparound.tororank.com/).
+2. Ask: "I need two linen hand towels under 25 dollars each. Who has them in stock?"
+3. Allow each shop on its card. The offers show up on the page.
+4. Write: "Put the cheapest one in my cart." The shop opens its own window. Nothing is
+   added until you click there.
 
-## Install ZIPs
+You can also ask each shop on its own site: [Harbor Goods](https://harbor.tororank.com/),
+[Linen and Clay](https://linen.tororank.com/) and [North Loom](https://north.tororank.com/).
+Each one is a separate WordPress install. The shops and products are made up, and nothing
+is sold or shipped.
 
-`python dev/build-zips.py` writes `dist/open-stall-<version>.zip` and
-`dist/agwp-demo-shop-<version>.zip`. Steps for a real host are in `INSTALL.md` (Bulgarian).
+![Three offers side by side on Shop Around](docs/screens/shop-around-board.jpg)
 
-## Layout
+## How it works
 
-- `plugin/open-stall/` is the plugin. `runtime/` in it comes from the agentic-web repo
-  (Apache 2.0); refresh it with `dev/sync-runtime.sh <path to agentic-web checkout>`.
-- `dev/` runs a local WordPress with WooCommerce and test content in WordPress Playground.
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant A as Shop Around's agent<br>(in the visitor's browser)
+    participant S as A shop's agent<br>(loaded from the shop)
+    participant W as The shop's own window
+    V->>A: Two linen hand towels under $25?
+    A->>V: May I contact this shop? (one card for each shop)
+    V->>A: Allow
+    A->>S: Product, quantity, price limit
+    S->>S: Searches the shop's live catalog
+    S->>A: Price, stock, photo, returns
+    A->>V: Offers side by side
+    V->>A: Put the cheapest one in my cart
+    A->>S: Add 2 of product 18
+    S->>W: Opens on the shop's address
+    W->>V: Add this to your cart? $30.00
+    V->>W: Yes
+    W->>A: Added, $30.00
+```
 
-## Run it locally
+The agents run in the visitor's browser and call an AI model over the web. There is no
+central server, no paid ranking and no platform fee. A shop is found by its address, the way a web page is.
 
-Needs Node 22. Playground is pinned to 3.1.52, the last version that runs on Node 22.
+## What the plugin does
+
+- Publishes the files agents look for: `agent-manifest.json`, the shop's agent network,
+  `links.json` and the action bridge. They are made from the shop's settings, so the
+  owner writes no code.
+- Adds an "Ask" button with the shop's own assistant to every page. It can search
+  products, read articles and policies, and change the cart after a yes.
+- Lets every agent on the web read public data: products, prices, stock, articles and
+  policies.
+- Lets only the sites the owner lists ask for a product to be added to the cart.
+- Can pay for visitors' AI through a small proxy on the shop's server. The key stays on
+  the server. There is a daily limit for the shop and one for each visitor.
+- Checks itself. "Run the check" reads the public files the way another site does and
+  says what to fix, such as a cache or a security plugin that blocks them.
+
+![The shop's own window asks before anything is added](docs/screens/cart-window.jpg)
+
+## Who can do what
+
+| | Visitor on the shop's site | Any agent site | An agent site the owner lists |
+|---|---|---|---|
+| Search products, prices, stock, policies | Yes | Yes | Yes |
+| See what is in the cart | Yes | No | No |
+| Change the cart | After a yes in a dialog | No | Only adds, after the visitor's click in the shop's window |
+| Place an order or pay | On the shop's checkout page | No | No |
+
+After a listed site adds a product, it learns what was added and the price of that. It
+does not learn what else is in the cart.
+
+## Install it on your shop
+
+You need WordPress 6.4 or newer, PHP 7.4 or newer, HTTPS and "Post name" permalinks.
+WooCommerce is optional. Without it the assistant answers from your articles and pages.
+
+1. Run `python dev/build-zips.py`. It writes `dist/open-stall-<version>.zip`.
+2. In WordPress, open Plugins > Add New > Upload Plugin, and upload the ZIP.
+3. Open Settings > Open Stall and press "Run the check".
+
+The longer guide, with the demo shops and Shop Around, is in [docs/install.md](docs/install.md).
+
+## Call a shop from your own agent site
+
+Every shop that runs Open Stall has a network address, such as
+`https://harbor.tororank.com/harbor_goods_agents`. Add it to your front agent's `tools`
+and its origin to `allowed_peers`. Reads work at once. For the cart, ask the shop's owner
+to list your site in Settings > Open Stall > Advanced.
+
+[`shopper/`](shopper/) is a full example. It is a static site with no build step.
+
+## What is in this repo
+
+- `plugin/open-stall/` is the plugin.
+- `shopper/` is Shop Around.
+- `demo-shop/` is a helper plugin that fills a WooCommerce site with one of the three
+  demo shops.
+- `themes/` has the demo shops' themes.
+- `dev/` runs WordPress on your computer and builds the ZIPs.
+- `tests/` has the tests.
+
+## Work on it
+
+You need Node 22 and Python 3. WordPress runs in WordPress Playground, so you need no
+database and no PHP.
 
 ```shell
 cd dev
 npm install
-npm run wp
+npm run wp              # Harbor Goods,    http://localhost:9400
+npm run wp:linen-clay   # Linen and Clay,  http://localhost:9402
+npm run wp:north-loom   # North Loom,      http://localhost:9403
+npm run shopper         # Shop Around,     http://localhost:8090
 ```
 
-Then open http://localhost:9400. Two more test shops and the buyer site:
+`npm run shopper` uses the static server from a checkout of
+[agentic-web](https://github.com/cognizant-ai-labs/agentic-web) in `../upstream-agentic-web`.
+Each local shop is rebuilt on every start, so changes made in wp-admin are lost.
+
+Run the tests from the repository root:
 
 ```shell
-npm run wp:linen-clay   # http://localhost:9402
-npm run wp:north-loom   # http://localhost:9403
-npm run shopper         # http://localhost:8090
-``` The site is rebuilt from `dev/blueprint.json` and
-`dev/seed.php` on every start, so changes made in wp-admin are lost. Plugin code is
-mounted live from `plugin/open-stall/`.
-
-Check the published files the way a calling site does:
-
-```shell
-node ../upstream-agentic-web/skills/agentify-website/scripts/check_partner.mjs http://localhost:9400/harbor_goods_agents
+node --test "tests/*.test.mjs"
+php tests/proxy.test.php
 ```
+
+To update the browser runtime, run `dev/sync-runtime.sh <path to agentic-web>`. It copies
+the runtime and makes the changes listed in `plugin/open-stall/runtime/CHANGES.txt`. The
+main one: the visitor is asked before every change, not only before ones that cannot be
+undone.
+
+## Known limits
+
+- The browser waits about three minutes for the click in the shop's window. After that
+  the visitor has to ask again.
+- The limit per visitor goes by IP address, so people in one office share it.
+- The agent cannot add products with choices, such as size or color. The visitor picks
+  those on the product's page.
+- We have not tested it with WordPress cache and security plugins yet.
+
+## Licenses
+
+Open Stall, Shop Around, the demo helper and the themes are under the GNU GPL, version 3
+or later ([LICENSE](LICENSE)). The browser runtime is from
+[cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web), under
+the Apache License 2.0, with our changes listed in its folder. The fonts are under the SIL
+Open Font License, with the text next to each font. The product and hero photos were made
+with AI.

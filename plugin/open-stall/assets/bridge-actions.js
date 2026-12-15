@@ -7,8 +7,8 @@
 // stock and policies) and are shared with every site. The cart write is shared only with
 // the sites the owner lists in Settings > Open Stall, and the visitor confirms it in the
 // shop's window.
-import { SiteActions } from "./site-actions.js?ver=0.7.1";
-import { CartWindow } from "./cart-window.js?ver=0.7.1";
+import { SiteActions } from "./site-actions.js?ver=0.7.2";
+import { CartWindow } from "./cart-window.js?ver=0.7.2";
 
 /**
  * Every site on the web may call these reads: they return only public data.

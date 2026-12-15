@@ -2,8 +2,8 @@
 // The plugin prints the panel's markup in the footer and loads this file as a module
 // from its own folder. The runtime loads on the first open, so pages stay light for
 // visitors who never use the assistant.
-import { ChatFollow } from "./chat-follow.js?ver=0.7.1";
-import { CartReview } from "./review.js?ver=0.7.1";
+import { ChatFollow } from "./chat-follow.js?ver=0.7.2";
+import { CartReview } from "./review.js?ver=0.7.2";
 
 /**
  * Boots the runtime in #agent-app and wires the launcher button.

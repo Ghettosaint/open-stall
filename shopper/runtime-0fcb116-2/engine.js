@@ -589,11 +589,11 @@ export class Engine {
         composition: {
           remoteCalls: 0,
           peerCalls: new Map(),
-          maxRemoteCalls: 4,
-          maxCallsPerPeer: 1,
+          maxRemoteCalls: 6, // Changed by Open Stall: was 4.
+          maxCallsPerPeer: 2, // Changed by Open Stall: was 1. Compare, then ask for the cart.
           agentCalls: 0,
           maxAgentCalls: 24,
-          deadline: Date.now() + 90_000,
+          deadline: Date.now() + 180_000, // Changed by Open Stall: was 90 s. Visitors read the cards.
         },
       });
       const message = interactionMessage(userText, interaction);

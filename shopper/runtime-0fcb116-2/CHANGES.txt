@@ -5,3 +5,5 @@ Apache License 2.0 (LICENSE.txt). Changed by the Open Stall plugin's dev/sync-ru
 - generated/agent-runner.bundle.js was left out.
 - runner.js and index.js ask the visitor before every write, not only before
   irreversible actions (lines marked "Changed by Open Stall").
+- engine.js lets an agent ask the same site twice per visitor message, 6 calls in all and
+  within 180 seconds. Upstream: once, 4 calls, 90 seconds.

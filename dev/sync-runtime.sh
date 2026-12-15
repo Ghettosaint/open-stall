@@ -49,6 +49,14 @@ patch_line "$DEST/index.js" \
   'names.push(directTools && action.effect === "irreversible" ? `${name} (asks you first)` : name);' \
   'names.push(directTools && action.effect !== "read" ? `${name} (asks you first)` : name); // Changed by Open Stall: writes ask too.'
 
+# 4. Let an agent ask the same site twice in one visitor message: once to compare, once to
+#    ask the chosen shop to put the product in the cart. Upstream allows one call, so
+#    "put the cheapest one in my cart" could never finish. Each call still has its own
+#    consent card, and the totals stay bounded (spec section 3.1, "Bound execution").
+patch_line "$DEST/engine.js" 'maxRemoteCalls: 4,' 'maxRemoteCalls: 6, // Changed by Open Stall: was 4.'
+patch_line "$DEST/engine.js" 'maxCallsPerPeer: 1,' 'maxCallsPerPeer: 2, // Changed by Open Stall: was 1. Compare, then ask for the cart.'
+patch_line "$DEST/engine.js" 'deadline: Date.now() + 90_000,' 'deadline: Date.now() + 180_000, // Changed by Open Stall: was 90 s. Visitors read the cards.'
+
 git -C "$UPSTREAM" rev-parse HEAD > "$DEST/UPSTREAM_COMMIT.txt"
 cat > "$DEST/CHANGES.txt" <<'EOF'
 This folder is the browser runtime from github.com/cognizant-ai-labs/agentic-web
@@ -58,6 +66,8 @@ Apache License 2.0 (LICENSE.txt). Changed by the Open Stall plugin's dev/sync-ru
 - generated/agent-runner.bundle.js was left out.
 - runner.js and index.js ask the visitor before every write, not only before
   irreversible actions (lines marked "Changed by Open Stall").
+- engine.js lets an agent ask the same site twice per visitor message, 6 calls in all and
+  within 180 seconds. Upstream: once, 4 calls, 90 seconds.
 EOF
 # The Shop Around demo site uses the same runtime.
 SHOPPER="$HERE/../shopper/runtime"
