@@ -91,7 +91,8 @@ does not learn what else is in the cart.
 You need WordPress 6.4 or newer, PHP 7.4 or newer, HTTPS and "Post name" permalinks.
 WooCommerce is optional. Without it the assistant answers from your articles and pages.
 
-1. Run `python dev/build-zips.py`. It writes `dist/open-stall-<version>.zip`.
+1. Download the `open-stall` ZIP from the
+   [latest release](https://github.com/Ghettosaint/open-stall/releases/latest).
 2. In WordPress, open Plugins > Add New > Upload Plugin, and upload the ZIP.
 3. Open Settings > Open Stall and press "Run the check".
 

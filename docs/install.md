@@ -2,7 +2,9 @@
 
 ## Open Stall on your own shop
 
-1. Build the ZIPs with `python dev/build-zips.py`. They go to `dist/`.
+1. Download the ZIPs from the
+   [latest release](https://github.com/Ghettosaint/open-stall/releases/latest), or build
+   them with `python dev/build-zips.py`. They go to `dist/`.
 2. In Settings > General, check that both addresses are the same `https://` address.
    If one has `www` and the other does not, other sites cannot find your agent.
 3. In Settings > Permalinks, choose "Post name".
