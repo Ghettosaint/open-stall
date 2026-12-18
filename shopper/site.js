@@ -4,8 +4,8 @@
 // Cloudflare keeps .js and .css for a day, so every changed file needs a new address:
 // raise ?v= here, in index.html and in agent-manifest.json, and name the runtime folder
 // after the runtime's commit.
-import { ChatFollow } from "./chat-follow.js?v=0.7.3";
-import { SHOPS } from "./site-actions.js?v=0.7.3";
+import { ChatFollow } from "./chat-follow.js?v=0.7.4";
+import { SHOPS } from "./site-actions.js?v=0.7.4";
 
 /**
  * Mounts the Shop Around assistant.

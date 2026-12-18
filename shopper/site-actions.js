@@ -18,7 +18,7 @@ export const SHOPS = [
     sells: "linen towels and napkins, stoneware mugs, beeswax wraps",
     url: "https://harbor.tororank.com/",
     network: "https://harbor.tororank.com/harbor_goods_agents",
-    image: "https://harbor.tororank.com/wp-content/themes/agwp-harbor/assets/images/hero-960.webp",
+    image: new URL("img/harbor.webp", import.meta.url).href,
   },
   {
     id: "linen",
@@ -27,7 +27,7 @@ export const SHOPS = [
     sells: "linen towels and napkins, speckled stoneware mugs and bowls",
     url: "https://linen.tororank.com/",
     network: "https://linen.tororank.com/linen_and_clay_agents",
-    image: "https://linen.tororank.com/wp-content/themes/agwp-linen/assets/images/hero-960.webp",
+    image: new URL("img/linen.webp", import.meta.url).href,
   },
   {
     id: "north",
@@ -36,7 +36,7 @@ export const SHOPS = [
     sells: "linen towels, bath towels and napkins, wool throws, beeswax wraps",
     url: "https://north.tororank.com/",
     network: "https://north.tororank.com/north_loom_agents",
-    image: "https://north.tororank.com/wp-content/themes/agwp-north/assets/images/hero-960.webp",
+    image: new URL("img/north.webp", import.meta.url).href,
   },
 ];
 
