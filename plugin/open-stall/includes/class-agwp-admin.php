@@ -3,7 +3,7 @@
  * The plugin's page in wp-admin: what the site publishes, a check of the public files,
  * and the settings.
  *
- * @package AgenticWP
+ * @package OpenStall
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -29,6 +29,8 @@ class AGWP_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
+		add_action( 'admin_init', array( __CLASS__, 'privacy_text' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'admin_post_agwp_check', array( __CLASS__, 'handle_check' ) );
 		add_action( 'update_option_' . AGWP_Settings::OPTION, array( __CLASS__, 'purge_caches' ) );
 		add_action( 'add_option_' . AGWP_Settings::OPTION, array( __CLASS__, 'purge_caches' ) );
@@ -40,6 +42,29 @@ class AGWP_Admin {
 	 */
 	public static function menu() {
 		add_options_page( __( 'Open Stall', 'open-stall' ), __( 'Open Stall', 'open-stall' ), 'manage_options', self::PAGE, array( __CLASS__, 'render' ) );
+	}
+
+	/**
+	 * Load the page's stylesheet.
+	 *
+	 * @param string $hook The admin page being shown.
+	 */
+	public static function enqueue( $hook ) {
+		if ( 'settings_page_' . self::PAGE === $hook ) {
+			wp_enqueue_style( 'agwp-admin', AGWP_URL . 'assets/admin.css', array(), AGWP_VERSION );
+		}
+	}
+
+	/**
+	 * Suggest a paragraph for the site's privacy policy, under Settings > Privacy.
+	 */
+	public static function privacy_text() {
+		wp_add_privacy_policy_content(
+			'Open Stall',
+			wp_kses_post(
+				'<p>' . __( 'This site has an AI assistant. When you use it, your messages and the public pages and products it reads are sent to an AI provider. If you add your own AI key, they go from your browser straight to the provider you chose, and the key stays in your browser. If this site pays for the AI, they go through this site to its AI provider, and the site keeps a daily count for your IP address, stored as a hash, for one day. The site does not store your messages.', 'open-stall' ) . '</p>'
+			)
+		);
 	}
 
 	/**
@@ -244,7 +269,7 @@ class AGWP_Admin {
 				<td><label><input type="checkbox" name="<?php echo esc_attr( AGWP_Settings::OPTION ); ?>[paid_ai]" value="1" <?php checked( $settings['paid_ai'] ); ?>> <?php esc_html_e( 'Visitors can chat without a key', 'open-stall' ); ?></label>
 				<p class="description"><?php echo esc_html( AGWP_Proxy::enabled() ? __( 'On: the manifest points to this site\'s AI proxy.', 'open-stall' ) : __( 'Off, or no key saved yet.', 'open-stall' ) ); ?></p>
 				<?php if ( AGWP_Proxy::enabled() && '' !== AGWP_Proxy::last_error() ) : ?>
-				<p style="color:#b32d2e"><?php echo esc_html( AGWP_Proxy::last_error() ); ?></p>
+				<p class="agwp-error"><?php echo esc_html( AGWP_Proxy::last_error() ); ?></p>
 				<?php endif; ?></td>
 			</tr>
 			<tr>
@@ -310,18 +335,6 @@ class AGWP_Admin {
 		<?php submit_button(); ?>
 	</form>
 </div>
-<style>
-.agwp-admin .agwp-lead { max-width: 760px; font-size: 14px; }
-.agwp-admin .agwp-facts { max-width: 960px; }
-.agwp-admin .agwp-facts th { width: 220px; font-weight: 600; }
-.agwp-admin .agwp-results { max-width: 960px; margin-top: 12px; }
-.agwp-admin .agwp-results td:first-child { width: 28px; text-align: center; font-weight: 700; }
-.agwp-admin .agwp-ok { color: #00733b; }
-.agwp-admin .agwp-warn { color: #996800; }
-.agwp-admin .agwp-fail { color: #b32d2e; }
-.agwp-admin .agwp-advanced { max-width: 960px; margin-top: 8px; }
-.agwp-admin .agwp-advanced summary { cursor: pointer; font-weight: 600; }
-</style>
 		<?php
 	}
 

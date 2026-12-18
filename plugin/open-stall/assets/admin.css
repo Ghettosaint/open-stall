@@ -1,0 +1,12 @@
+/* The Settings > Open Stall page. */
+.agwp-admin .agwp-lead { max-width: 760px; font-size: 14px; }
+.agwp-admin .agwp-facts { max-width: 960px; }
+.agwp-admin .agwp-facts th { width: 220px; font-weight: 600; }
+.agwp-admin .agwp-results { max-width: 960px; margin-top: 12px; }
+.agwp-admin .agwp-results td:first-child { width: 28px; text-align: center; font-weight: 700; }
+.agwp-admin .agwp-ok { color: #00733b; }
+.agwp-admin .agwp-warn { color: #996800; }
+.agwp-admin .agwp-fail { color: #b32d2e; }
+.agwp-admin .agwp-advanced { max-width: 960px; margin-top: 8px; }
+.agwp-admin .agwp-advanced summary { cursor: pointer; font-weight: 600; }
+.agwp-admin .agwp-error { color: #b32d2e; }

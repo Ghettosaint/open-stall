@@ -3,7 +3,7 @@
  * Builds the public files of the open agentic website: the manifest, the network and
  * the small discovery files.
  *
- * @package AgenticWP
+ * @package OpenStall
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -2,7 +2,7 @@
 /**
  * The site's agent settings, with defaults taken from the site itself.
  *
- * @package AgenticWP
+ * @package OpenStall
  */
 
 defined( 'ABSPATH' ) || exit;

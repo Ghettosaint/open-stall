@@ -2,7 +2,7 @@
 /**
  * Checks the site's public files the way another agent site reads them.
  *
- * @package AgenticWP
+ * @package OpenStall
  */
 
 defined( 'ABSPATH' ) || exit;

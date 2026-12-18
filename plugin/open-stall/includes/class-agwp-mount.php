@@ -2,7 +2,7 @@
 /**
  * Adds the assistant to the site's pages.
  *
- * @package AgenticWP
+ * @package OpenStall
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -31,7 +31,7 @@ class AGWP_Mount {
 	}
 
 	/**
-	 * Load the panel's stylesheet.
+	 * Load the panel's stylesheet, the page config and the panel's script.
 	 */
 	public static function enqueue() {
 		if ( ! self::enabled() ) {
@@ -39,6 +39,20 @@ class AGWP_Mount {
 		}
 		wp_enqueue_style( 'agwp-assistant', AGWP_URL . 'assets/assistant.css', array(), AGWP_VERSION );
 		wp_add_inline_style( 'agwp-assistant', sprintf( '#agent-app,.agwp-launcher,.agwp-review{--ns-primary:%1$s;--ns-accent:%1$s;}', sanitize_hex_color( AGWP_Settings::get( 'theme_primary' ) ) ) );
+		wp_register_script( 'agwp-config', false, array(), AGWP_VERSION, array( 'in_footer' => true ) );
+		wp_enqueue_script( 'agwp-config' );
+		wp_add_inline_script( 'agwp-config', self::config_script() );
+		// Modules run after the page is read, so the config and the panel are there by then.
+		wp_enqueue_script_module( 'agwp-assistant', AGWP_URL . 'assets/site.js', array(), AGWP_VERSION );
+	}
+
+	/**
+	 * Return the script that sets window.agwpConfig.
+	 *
+	 * @return string The JavaScript.
+	 */
+	public static function config_script() {
+		return 'window.agwpConfig = ' . wp_json_encode( self::config(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';';
 	}
 
 	/**
@@ -69,7 +83,7 @@ class AGWP_Mount {
 	}
 
 	/**
-	 * Print the launcher, the panel and the scripts.
+	 * Print the launcher and the panel.
 	 */
 	public static function render() {
 		if ( ! self::enabled() ) {
@@ -77,7 +91,6 @@ class AGWP_Mount {
 		}
 		$site = AGWP_Settings::get( 'site_name' );
 		?>
-<script id="agwp-config">window.agwpConfig = <?php echo wp_json_encode( self::config() ); ?>;</script>
 <button type="button" class="agwp-launcher" aria-controls="agwp-panel" aria-expanded="false">
 	<?php
 	/* translators: %s: site name */
@@ -115,7 +128,6 @@ class AGWP_Mount {
 		<div data-ns-slot="chat"></div>
 	</div>
 </section>
-<script type="module" src="<?php echo esc_url( AGWP_URL . 'assets/site.js?ver=' . AGWP_VERSION ); ?>"></script>
 		<?php
 	}
 }

@@ -2,7 +2,7 @@
 /**
  * Serves the open agentic website's public files at the site's root.
  *
- * @package AgenticWP
+ * @package OpenStall
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,23 +18,11 @@ defined( 'ABSPATH' ) || exit;
 class AGWP_Router {
 
 	/**
-	 * Files from this plugin's folder served at the root. None today: the runtime and the
-	 * actions modules are served as static files from the plugin's folder, which is much
-	 * faster than going through WordPress, and the manifests name them by that address.
-	 */
-	const STATIC_FILES = array();
-
-	/**
-	 * Content types by file extension.
+	 * Content types of the served files.
 	 */
 	const TYPES = array(
-		'js'   => 'text/javascript; charset=utf-8',
-		'mjs'  => 'text/javascript; charset=utf-8',
 		'json' => 'application/json; charset=utf-8',
 		'html' => 'text/html; charset=utf-8',
-		'css'  => 'text/css; charset=utf-8',
-		'txt'  => 'text/plain; charset=utf-8',
-		'md'   => 'text/plain; charset=utf-8',
 	);
 
 	/**
@@ -59,10 +47,6 @@ class AGWP_Router {
 		if ( 'bridge/action-bridge.html' === $path ) {
 			self::send_bridge();
 		}
-		$file = self::static_file( $path );
-		if ( null !== $file ) {
-			self::send_file( $file, $path );
-		}
 	}
 
 	/**
@@ -75,7 +59,7 @@ class AGWP_Router {
 		if ( 'GET' !== $method && 'HEAD' !== $method && 'OPTIONS' !== $method ) {
 			return null;
 		}
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
 		$home = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 		if ( 0 !== strpos( $path, $home ) ) {
@@ -107,16 +91,6 @@ class AGWP_Router {
 				return AGWP_Network::bridge_manifest();
 		}
 		return null;
-	}
-
-	/**
-	 * Find the plugin file served at this path.
-	 *
-	 * @param string $path The request path.
-	 * @return string|null The file's full path, or null.
-	 */
-	public static function static_file( $path ) {
-		return isset( self::STATIC_FILES[ $path ] ) ? AGWP_DIR . self::STATIC_FILES[ $path ] : null;
 	}
 
 	/**
@@ -158,21 +132,6 @@ class AGWP_Router {
 	}
 
 	/**
-	 * Send a file from this plugin's folder and stop.
-	 *
-	 * @param string $file The full path.
-	 * @param string $path The request path.
-	 */
-	private static function send_file( $file, $path ) {
-		$ext = strtolower( pathinfo( $file, PATHINFO_EXTENSION ) );
-		self::send_headers( self::TYPES[ $ext ], false );
-		if ( 'OPTIONS' !== self::method() && 'HEAD' !== self::method() ) {
-			readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
-		}
-		exit;
-	}
-
-	/**
 	 * Send the action bridge page and stop. Other agent sites load it in a hidden frame.
 	 * It reads bridge/agent-manifest.json next to its own address, and loads the bridge
 	 * script from the runtime in this plugin's folder. Framing must stay allowed.
@@ -190,8 +149,16 @@ class AGWP_Router {
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <title>Action bridge</title>
-<script>window.agwpConfig = <?php echo wp_json_encode( AGWP_Mount::config() ); ?>;</script>
-<script type="module" src="<?php echo esc_url( $script ); ?>"></script>
+<?php
+// A bare page for a hidden frame: no theme, no wp_head(), so nothing can be enqueued here.
+wp_print_inline_script_tag( AGWP_Mount::config_script() );
+wp_print_script_tag(
+	array(
+		'type' => 'module',
+		'src'  => esc_url( $script ),
+	)
+);
+?>
 </head>
 <body></body>
 </html>

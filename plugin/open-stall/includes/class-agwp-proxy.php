@@ -264,72 +264,91 @@ class AGWP_Proxy {
 	 * refusal from the provider is about the shop's key or credit, so the visitor gets a
 	 * short message and the owner sees the provider's own words in Settings.
 	 *
+	 * The call goes through the WordPress HTTP API. That API returns a reply only when it is
+	 * complete, so its http_api_curl hook passes each piece on as it arrives. On a server
+	 * without cURL the hook never runs, and the visitor gets the whole reply at once.
+	 *
 	 * @param array $body The OpenAI-format body.
 	 */
 	private static function forward( $body ) {
-		$url = untrailingslashit( AGWP_Settings::get( 'paid_ai_router' ) ) . '/chat/completions';
 		while ( ob_get_level() > 0 ) {
 			ob_end_clean();
 		}
-		$reply = (object) array(
-			'status'  => 0,
+		$reply  = (object) array(
 			'started' => false,
 			'error'   => '',
+			'type'    => empty( $body['stream'] ) ? 'application/json' : 'text/event-stream',
 		);
-		$type  = empty( $body['stream'] ) ? 'application/json' : 'text/event-stream';
-		$curl  = curl_init( $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_init -- streaming needs cURL.
-		curl_setopt_array( // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt_array
-			$curl,
-			array(
-				CURLOPT_POST           => true,
-				CURLOPT_POSTFIELDS     => wp_json_encode( $body ),
-				CURLOPT_HTTPHEADER     => array(
-					'Content-Type: application/json',
-					'Authorization: Bearer ' . self::key(),
-					'HTTP-Referer: ' . home_url( '/' ),
-					'X-Title: ' . AGWP_Settings::get( 'site_name' ),
-					// No "100 Continue" round trip before the body.
-					'Expect:',
-				),
-				CURLOPT_CONNECTTIMEOUT => 15,
-				CURLOPT_TIMEOUT        => 120,
-				CURLOPT_HEADERFUNCTION => static function ( $handle, $line ) use ( $reply ) {
-					if ( preg_match( '/^HTTP\/\S+\s+(\d{3})/', $line, $match ) ) {
-						$reply->status = (int) $match[1];
-					}
-					return strlen( $line );
-				},
-				CURLOPT_WRITEFUNCTION  => static function ( $handle, $chunk ) use ( $reply, $type ) {
-					if ( 200 !== $reply->status ) {
+		$stream = static function ( $handle ) use ( $reply ) {
+			curl_setopt( // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- the HTTP API's own hook for this.
+				$handle,
+				CURLOPT_WRITEFUNCTION,
+				static function ( $handle, $chunk ) use ( $reply ) {
+					if ( 200 === (int) curl_getinfo( $handle, CURLINFO_RESPONSE_CODE ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_getinfo -- the status is not known elsewhere yet.
+						self::pass_on( $reply, $chunk );
+					} else {
 						$reply->error = substr( $reply->error . $chunk, 0, 2000 );
-						return strlen( $chunk );
 					}
-					if ( ! $reply->started ) {
-						$reply->started = true;
-						status_header( 200 );
-						header( 'Content-Type: ' . $type );
-						header( 'Cache-Control: no-cache, no-transform' );
-						header( 'X-Accel-Buffering: no' );
-					}
-					echo $chunk; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the provider's reply, passed on unchanged.
-					flush();
 					return strlen( $chunk );
-				},
+				}
+			);
+		};
+		add_action( 'http_api_curl', $stream, 99 );
+		$response = wp_remote_post(
+			untrailingslashit( AGWP_Settings::get( 'paid_ai_router' ) ) . '/chat/completions',
+			array(
+				'timeout'     => 120, // phpcs:ignore WordPressVIPMinimum.Performance.RemoteRequestTimeout -- a model can take this long.
+				'redirection' => 0,
+				'headers'     => array(
+					'Content-Type'  => 'application/json',
+					'Authorization' => 'Bearer ' . self::key(),
+					'HTTP-Referer'  => home_url( '/' ),
+					'X-Title'       => AGWP_Settings::get( 'site_name' ),
+				),
+				'body'        => wp_json_encode( $body ),
 			)
 		);
-		curl_exec( $curl ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_exec
-		$failure = curl_error( $curl ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_error
+		remove_action( 'http_api_curl', $stream, 99 );
+
+		$status  = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+		$failure = is_wp_error( $response ) ? $response->get_error_message() : '';
+		$whole   = is_wp_error( $response ) ? '' : (string) wp_remote_retrieve_body( $response );
+		if ( ! $reply->started && '' !== $whole ) {
+			if ( 200 === $status ) {
+				self::pass_on( $reply, $whole );
+			} else {
+				$reply->error = substr( $whole, 0, 2000 );
+			}
+		}
 		if ( $reply->started ) {
 			if ( get_option( self::LAST_ERROR ) ) {
 				delete_option( self::LAST_ERROR );
 			}
 			exit;
 		}
-		self::remember_error( $reply->status, $reply->error, $failure );
-		if ( 429 === $reply->status || $reply->status >= 500 || 0 === $reply->status ) {
+		self::remember_error( $status, $reply->error, $failure );
+		if ( 429 === $status || $status >= 500 || 0 === $status ) {
 			self::refuse( 503, __( 'The AI this site pays for is busy. Try again in a minute, or add your own key in AI model settings.', 'open-stall' ) );
 		}
 		self::refuse( 503, __( 'The AI this site pays for is not available right now. To keep going, add your own key in AI model settings.', 'open-stall' ) );
+	}
+
+	/**
+	 * Pass a piece of the provider's reply to the visitor, with the headers before the first.
+	 *
+	 * @param object $reply The reply so far: started and type.
+	 * @param string $chunk The piece.
+	 */
+	private static function pass_on( $reply, $chunk ) {
+		if ( ! $reply->started ) {
+			$reply->started = true;
+			status_header( 200 );
+			header( 'Content-Type: ' . $reply->type );
+			header( 'Cache-Control: no-cache, no-transform' );
+			header( 'X-Accel-Buffering: no' );
+		}
+		echo $chunk; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON or an event stream for the chat's script, never HTML.
+		flush();
 	}
 
 	/**
@@ -337,7 +356,7 @@ class AGWP_Proxy {
 	 *
 	 * @param int    $status  The provider's HTTP status, 0 when it did not answer.
 	 * @param string $text    The provider's reply.
-	 * @param string $failure cURL's error, if any.
+	 * @param string $failure The connection error, if any.
 	 */
 	private static function remember_error( $status, $text, $failure ) {
 		$json    = json_decode( $text );

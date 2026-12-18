@@ -1,9 +1,12 @@
 <?php
 /**
  * Plugin Name:       Open Stall
- * Description:       Makes your WordPress or WooCommerce shop an open stall on the agentic web: shoppers' AI agents can find your products, prices and stock, visitors can ask your own assistant, and every cart change waits for the visitor's yes.
- * Version:           0.7.2
- * Requires at least: 6.4
+ * Plugin URI:        https://github.com/Ghettosaint/open-stall
+ * Description:       Opens your WooCommerce shop or WordPress site to AI agents, and gives it its own assistant. Every cart change waits for the visitor's yes.
+ * Author:            Deyan Georgiev
+ * Author URI:        https://tororank.com/
+ * Version:           0.7.3
+ * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -15,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AGWP_VERSION', '0.7.2' );
+define( 'AGWP_VERSION', '0.7.3' );
 define( 'AGWP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AGWP_URL', plugin_dir_url( __FILE__ ) );
 

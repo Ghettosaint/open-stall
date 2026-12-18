@@ -93,7 +93,7 @@ does not learn what else is in the cart.
 
 ## Install it on your shop
 
-You need WordPress 6.4 or newer, PHP 7.4 or newer, HTTPS and "Post name" permalinks.
+You need WordPress 6.5 or newer, PHP 7.4 or newer, HTTPS and "Post name" permalinks.
 WooCommerce is optional. Without it the assistant answers from your articles and pages.
 
 1. Download the `open-stall` ZIP from the

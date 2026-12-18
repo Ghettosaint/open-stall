@@ -57,6 +57,25 @@ patch_line "$DEST/engine.js" 'maxRemoteCalls: 4,' 'maxRemoteCalls: 6, // Changed
 patch_line "$DEST/engine.js" 'maxCallsPerPeer: 1,' 'maxCallsPerPeer: 2, // Changed by Open Stall: was 1. Compare, then ask for the cart.'
 patch_line "$DEST/engine.js" 'deadline: Date.now() + 90_000,' 'deadline: Date.now() + 180_000, // Changed by Open Stall: was 90 s. Visitors read the cards.'
 
+# 5. Never run code from another site. Upstream's sandbox downloads a partner's coded tools
+#    and runs them in a worker; the stand-in refuses. The LangChain runner is unused.
+rm -f "$DEST/sandbox-worker.js" "$DEST/langchain-runner.mjs"
+cat > "$DEST/sandbox.js" <<'EOF'
+// sandbox.js — Changed by Open Stall: replaces the upstream file of the same name.
+//
+// Upstream can download a partner network's "coded tools" and run them in a worker. Open
+// Stall never runs code from another site: its own agents use the site actions in
+// assets/, and a partner's coded tool is refused here.
+
+export class ToolSandbox {
+  async invoke({ className }) {
+    throw new Error(`The tool '${className}' is code from another site. This site does not run it.`);
+  }
+
+  dispose() {}
+}
+EOF
+
 git -C "$UPSTREAM" rev-parse HEAD > "$DEST/UPSTREAM_COMMIT.txt"
 cat > "$DEST/CHANGES.txt" <<'EOF'
 This folder is the browser runtime from github.com/cognizant-ai-labs/agentic-web
@@ -68,6 +87,8 @@ Apache License 2.0 (LICENSE.txt). Changed by the Open Stall plugin's dev/sync-ru
   irreversible actions (lines marked "Changed by Open Stall").
 - engine.js lets an agent ask the same site twice per visitor message, 6 calls in all and
   within 180 seconds. Upstream: once, 4 calls, 90 seconds.
+- sandbox.js was replaced, and sandbox-worker.js removed: code from other sites never runs.
+- langchain-runner.mjs was left out.
 EOF
 # The Shop Around demo site uses the same runtime.
 SHOPPER="$HERE/../shopper/runtime"
