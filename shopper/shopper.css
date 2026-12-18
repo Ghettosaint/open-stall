@@ -110,6 +110,12 @@ body > dialog button { margin-right: 8px; }
 .owners-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
 .owners h2 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); }
 .owners p { margin: 0 0 14px; font-size: 1.05rem; }
+.owners .owner-links { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin: 22px 0 12px; }
+.owner-links a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+.owner-links .owner-try { background: var(--accent); color: var(--accent-ink); padding: 12px 20px; border-radius: 999px; text-decoration: none; }
+.owner-links .owner-try:hover { filter: brightness(1.1); }
+.owner-links a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.owners .owner-note { font-size: 0.92rem; color: #4d5753; }
 
 .footer { padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
 

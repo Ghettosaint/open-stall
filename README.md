@@ -8,7 +8,7 @@ if it is in stock and how returns work. The shop answers from its own catalog. T
 visitor buys on the shop's own site.
 
 We also built Shop Around, a neutral site that works for the buyer. You ask once. It asks
-three independent shops, shows their offers side by side and can have the shop you pick
+three shops, shows their offers side by side and can have the shop you pick
 put the product in your cart.
 
 Both follow the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
@@ -28,6 +28,11 @@ You can also ask each shop on its own site: [Harbor Goods](https://harbor.torora
 [Linen and Clay](https://linen.tororank.com/) and [North Loom](https://north.tororank.com/).
 Each one is a separate WordPress install. The shops and products are made up, and nothing
 is sold or shipped.
+
+To see the shop owner's side, [open a private copy of Harbor Goods](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Ghettosaint/open-stall/main/playground/blueprint.json).
+It runs in your browser with [WordPress Playground](https://wordpress.org/playground/) and
+needs no sign-up. You can run the plugin's check, change a price and look at the files it
+publishes.
 
 ![Three offers side by side on Shop Around](docs/screens/shop-around-board.jpg)
 

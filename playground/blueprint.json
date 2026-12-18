@@ -1,0 +1,111 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "Open Stall: the shop owner's side",
+    "author": "Ghettosaint",
+    "description": "A demo WooCommerce shop with the Open Stall plugin, in the visitor's own browser."
+  },
+  "landingPage": "/wp-admin/options-general.php?page=open-stall",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "login": true,
+  "steps": [
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "permalink_structure": "/%postname%/"
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "git:directory",
+        "url": "https://github.com/Ghettosaint/open-stall",
+        "ref": "main",
+        "refType": "branch",
+        "path": "plugin/open-stall"
+      },
+      "options": {
+        "activate": true,
+        "targetFolderName": "open-stall"
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "git:directory",
+        "url": "https://github.com/Ghettosaint/open-stall",
+        "ref": "main",
+        "refType": "branch",
+        "path": "demo-shop/agwp-demo-shop"
+      },
+      "options": {
+        "activate": true,
+        "targetFolderName": "agwp-demo-shop"
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "git:directory",
+        "url": "https://github.com/Ghettosaint/open-stall",
+        "ref": "main",
+        "refType": "branch",
+        "path": "themes/agwp-shop"
+      },
+      "options": {
+        "activate": false,
+        "targetFolderName": "agwp-shop"
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "git:directory",
+        "url": "https://github.com/Ghettosaint/open-stall",
+        "ref": "main",
+        "refType": "branch",
+        "path": "themes/agwp-harbor"
+      },
+      "options": {
+        "activate": true,
+        "targetFolderName": "agwp-harbor"
+      }
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/open-stall-welcome.php",
+      "data": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/Ghettosaint/open-stall/main/playground/welcome.php"
+      }
+    },
+    {
+      "step": "writeFile",
+      "path": "/tmp/open-stall-seed.php",
+      "data": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/Ghettosaint/open-stall/main/playground/seed.php"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/tmp/open-stall-seed.php';"
+    }
+  ]
+}
