@@ -70,6 +70,10 @@ class AGWP_Mount {
 			// The agent sites that may add to a visitor's cart here (bridge-actions.js).
 			'cartCallers' => AGWP_Network::shares_cart() ? array_values( (array) AGWP_Settings::get( 'cart_callers' ) ) : array(),
 			'shop'     => null,
+			// With Polylang: the page's language and where each language starts.
+			'language'  => function_exists( 'pll_current_language' ) ? (string) pll_current_language( 'slug' ) : '',
+			'languages' => AGWP_Settings::languages(),
+			'text'      => self::texts(),
 		);
 		if ( AGWP_Settings::has_shop() ) {
 			$config['shop'] = array(
@@ -80,6 +84,45 @@ class AGWP_Mount {
 			);
 		}
 		return $config;
+	}
+
+	/**
+	 * Return the panel's words in the page's language. "words" replaces the chat's own.
+	 *
+	 * @return array The texts.
+	 */
+	private static function texts() {
+		$site = AGWP_Settings::get( 'site_name' );
+		return array(
+			'greeting' => AGWP_Settings::has_shop()
+				/* translators: %s: site name */
+				? sprintf( __( 'I can find answers in the articles and pages of %s, look up products and prices, and add them to your cart.', 'open-stall' ), $site )
+				/* translators: %s: site name */
+				: sprintf( __( 'I can find answers in the articles and pages of %s, with a link to each source.', 'open-stall' ), $site ),
+			'loading'  => __( 'Loading the assistant…', 'open-stall' ),
+			'ready'    => __( 'Assistant ready.', 'open-stall' ),
+			'needsKey' => __( 'Add your AI provider key in AI model settings to start.', 'open-stall' ),
+			'failed'   => __( 'The assistant could not load. You can still use the site directly.', 'open-stall' ),
+			'words'    => array(
+				'Type a request…' => __( 'Type a request…', 'open-stall' ),
+				'Add guidance while the agents work…' => __( 'Add guidance while the agents work…', 'open-stall' ),
+				'Send'            => __( 'Send', 'open-stall' ),
+				'Update'          => __( 'Update', 'open-stall' ),
+				'New chat'        => __( 'New chat', 'open-stall' ),
+			),
+		);
+	}
+
+	/**
+	 * Return the line at the top of the panel: where messages go, and who confirms.
+	 *
+	 * @return string The line.
+	 */
+	private static function note() {
+		$note = AGWP_Proxy::enabled()
+			? __( 'Free to use: this site pays for the AI. Your messages and the pages the assistant reads go through this site to its AI provider.', 'open-stall' )
+			: __( 'Your messages and the pages the assistant reads go to the AI provider you choose in the settings.', 'open-stall' );
+		return AGWP_Settings::has_shop() ? $note . ' ' . __( 'You confirm every change to your cart.', 'open-stall' ) : $note;
 	}
 
 	/**
@@ -107,13 +150,7 @@ class AGWP_Mount {
 		</h2>
 		<button type="button" class="agwp-close" aria-label="<?php esc_attr_e( 'Close the assistant', 'open-stall' ); ?>">&times;</button>
 	</header>
-	<p class="agwp-note"><?php
-	echo esc_html(
-		AGWP_Proxy::enabled()
-			? __( 'Free to use: this site pays for the AI. Your messages and the pages the assistant reads go through this site to its AI provider. You confirm every change to your cart.', 'open-stall' )
-			: __( 'Your messages and the pages the assistant reads go to the AI provider you choose in the settings. You confirm every change to your cart.', 'open-stall' )
-	);
-	?></p>
+	<p class="agwp-note"><?php echo esc_html( self::note() ); ?></p>
 	<p id="assistant-status" role="status"><?php esc_html_e( 'The assistant loads when you open it.', 'open-stall' ); ?></p>
 	<div id="agent-app">
 		<div data-ns-slot="header"></div>

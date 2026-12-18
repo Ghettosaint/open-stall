@@ -270,6 +270,31 @@ class AGWP_Settings {
 	}
 
 	/**
+	 * Return the site's languages when Polylang gives it two or more.
+	 *
+	 * @return array Each language's slug, name and home address; empty on a one-language site.
+	 */
+	public static function languages() {
+		if ( ! function_exists( 'pll_languages_list' ) || ! function_exists( 'pll_home_url' ) ) {
+			return array();
+		}
+		$slugs = (array) pll_languages_list( array( 'fields' => 'slug' ) );
+		$names = (array) pll_languages_list( array( 'fields' => 'name' ) );
+		if ( count( $slugs ) < 2 ) {
+			return array();
+		}
+		$languages = array();
+		foreach ( $slugs as $i => $slug ) {
+			$languages[] = array(
+				'slug' => $slug,
+				'name' => isset( $names[ $i ] ) ? $names[ $i ] : $slug,
+				'home' => pll_home_url( $slug ),
+			);
+		}
+		return $languages;
+	}
+
+	/**
 	 * Tell whether WooCommerce is active.
 	 *
 	 * @return bool True when WooCommerce is loaded.

@@ -5,12 +5,13 @@
  * Description:       Opens your WooCommerce shop or WordPress site to AI agents, and gives it its own assistant. Every cart change waits for the visitor's yes.
  * Author:            Deyan Georgiev
  * Author URI:        https://tororank.com/
- * Version:           0.7.3
+ * Version:           0.7.4
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       open-stall
+ * Domain Path:       /languages
  *
  * The browser runtime in runtime/ is from github.com/cognizant-ai-labs/agentic-web,
  * under the Apache License 2.0 (runtime/LICENSE.txt).
@@ -18,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AGWP_VERSION', '0.7.3' );
+define( 'AGWP_VERSION', '0.7.4' );
 define( 'AGWP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AGWP_URL', plugin_dir_url( __FILE__ ) );
 

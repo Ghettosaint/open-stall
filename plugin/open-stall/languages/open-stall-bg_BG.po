@@ -1,0 +1,77 @@
+# Bulgarian for what visitors see. The settings page is in English.
+msgid ""
+msgstr ""
+"Project-Id-Version: Open Stall 0.7.4\n"
+"Language: bg_BG\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: open-stall\n"
+
+msgid "Ask %s"
+msgstr "Попитай %s"
+
+msgid "Close the assistant"
+msgstr "Затвори асистента"
+
+msgid "The assistant loads when you open it."
+msgstr "Асистентът се зарежда, когато го отворите."
+
+msgid "AI model settings"
+msgstr "Настройки на AI модела"
+
+msgid "Agents"
+msgstr "Агенти"
+
+msgid "I can find answers in the articles and pages of %s, look up products and prices, and add them to your cart."
+msgstr "Мога да намеря отговори в статиите и страниците на %s, да проверя продукти и цени и да ги добавя в количката ви."
+
+msgid "I can find answers in the articles and pages of %s, with a link to each source."
+msgstr "Мога да намеря отговори в статиите и страниците на %s, с линк към всеки източник."
+
+msgid "Loading the assistant…"
+msgstr "Асистентът се зарежда…"
+
+msgid "Assistant ready."
+msgstr "Асистентът е готов."
+
+msgid "Add your AI provider key in AI model settings to start."
+msgstr "За начало добавете своя AI ключ в настройките на AI модела."
+
+msgid "The assistant could not load. You can still use the site directly."
+msgstr "Асистентът не се зареди. Сайтът работи и без него."
+
+msgid "Type a request…"
+msgstr "Напишете въпрос…"
+
+msgid "Add guidance while the agents work…"
+msgstr "Допълнете въпроса, докато агентите работят…"
+
+msgid "Send"
+msgstr "Изпрати"
+
+msgid "Update"
+msgstr "Допълни"
+
+msgid "New chat"
+msgstr "Нов чат"
+
+msgid "Free to use: this site pays for the AI. Your messages and the pages the assistant reads go through this site to its AI provider."
+msgstr "Безплатно е: този сайт плаща за AI. Съобщенията ви и страниците, които асистентът чете, минават през сайта към неговия AI доставчик."
+
+msgid "Your messages and the pages the assistant reads go to the AI provider you choose in the settings."
+msgstr "Съобщенията ви и страниците, които асистентът чете, отиват при AI доставчика, който изберете в настройките."
+
+msgid "You confirm every change to your cart."
+msgstr "Вие потвърждавате всяка промяна в количката."
+
+msgid "Today's free allowance on this site is used up. To keep going, add your own key in AI model settings."
+msgstr "Безплатният лимит за днес на този сайт свърши. За да продължите, добавете свой ключ в настройките на AI модела."
+
+msgid "The AI this site pays for is busy. Try again in a minute, or add your own key in AI model settings."
+msgstr "AI моделът на този сайт е зает. Опитайте пак след минута или добавете свой ключ в настройките на AI модела."
+
+msgid "The AI this site pays for is not available right now. To keep going, add your own key in AI model settings."
+msgstr "AI моделът на този сайт не е достъпен в момента. За да продължите, добавете свой ключ в настройките на AI модела."
+

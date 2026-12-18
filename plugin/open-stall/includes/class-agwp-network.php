@@ -86,7 +86,11 @@ class AGWP_Network {
 		}
 		return array(
 			self::front_agent()  => $front,
-			'content_librarian' => array( 'search_content', 'read_content' ),
+			// Without a shop the main pages hold the services and prices, so this agent sees
+			// their list too. WordPress search ranks articles that repeat a word above them.
+			'content_librarian' => AGWP_Settings::has_shop()
+				? array( 'search_content', 'read_content' )
+				: array( 'get_site_info', 'search_content', 'read_content' ),
 		);
 	}
 
@@ -378,7 +382,9 @@ class AGWP_Network {
 	 * @return string The rules.
 	 */
 	private static function grounding_rules() {
-		$cannot = 'This site cannot take payment in the chat, see or change orders already placed, book calls or meetings, or answer about other websites.';
+		$cannot = AGWP_Settings::has_shop()
+			? 'This site cannot take payment in the chat, see or change orders already placed, book calls or meetings, or answer about other websites.'
+			: 'In this chat you cannot book calls or meetings, send a form or a message for the visitor, take payment, promise a price or a deadline the pages do not give, or answer about other websites.';
 		return "\nFacts come only from website_* tool results and from this conversation.\n"
 			. "If a result does not contain a fact, say you do not know. Do not guess.\n"
 			. "Never invent prices, stock, dates, links or names.\n"
@@ -404,6 +410,16 @@ class AGWP_Network {
 		$page = self::contact_page();
 		if ( ! $page ) {
 			return '';
+		}
+		$links = array();
+		foreach ( AGWP_Settings::languages() as $language ) {
+			$id = function_exists( 'pll_get_post' ) ? pll_get_post( $page->ID, $language['slug'] ) : 0;
+			if ( $id && 'publish' === get_post_status( $id ) ) {
+				$links[] = sprintf( '%s: [%s](%s)', $language['name'], wp_strip_all_tags( get_the_title( $id ) ), get_permalink( $id ) );
+			}
+		}
+		if ( count( $links ) > 1 ) {
+			return sprintf( "Whenever you say you cannot do something, end that reply with \"You can reach the team here:\", translated into the visitor's language, and the contact page in that language (%s). Do not offer to look it up.\n", implode( '; ', $links ) );
 		}
 		return sprintf( "Whenever you say you cannot do something, end that reply with this line, translated into the visitor's language: \"You can reach the team here: [%s](%s)\". Do not offer to look it up.\n", wp_strip_all_tags( get_the_title( $page ) ), get_permalink( $page ) );
 	}
@@ -463,9 +479,10 @@ class AGWP_Network {
 		return "\nYou find answers in the articles and pages of the {site_name} website. Your answer goes to the site's assistant, not to the visitor.\n"
 			. "{grounding_rules}\n"
 			. "How to work:\n"
+			. ( AGWP_Settings::has_shop() ? '' : "- For services, prices, the team, contacts or anything about the business itself, call website_get_site_info first. If a page in its list fits by title, read that page before you search.\n" )
 			. "- Call website_search_content with two to four key words from the request. Try once more with other words if nothing fits.\n"
 			. "- Call website_read_content on the one to three best results and read them.\n"
 			. "- Return the facts that answer the request as short text. After each fact, give its source as a Markdown link made from the result's title and url, such as [Shipping and returns](https://example.com/shipping/). If nothing answers it, say so.\n"
-			. "- Use only website_search_content and website_read_content.\n";
+			. ( AGWP_Settings::has_shop() ? "- Use only website_search_content and website_read_content.\n" : "- A date in an article says when its facts were true. For prices, trust the price page over an article.\n" );
 	}
 }

@@ -4,7 +4,7 @@
 // there, and only the visitor's click adds it, to the same cart the shop's pages use.
 // The visitor can go straight on to checkout in that window. Nothing personal is asked
 // for or returned.
-import { SiteApi } from "./site-actions.js?ver=0.7.3";
+import { SiteApi } from "./site-actions.js?ver=0.7.4";
 
 const CONFIG = globalThis.agwpConfig || {};
 

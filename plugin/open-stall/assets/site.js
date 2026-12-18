@@ -2,8 +2,8 @@
 // The plugin prints the panel's markup in the footer and loads this file as a module
 // from its own folder. The runtime loads on the first open, so pages stay light for
 // visitors who never use the assistant.
-import { ChatFollow } from "./chat-follow.js?ver=0.7.3";
-import { CartReview } from "./review.js?ver=0.7.3";
+import { ChatFollow } from "./chat-follow.js?ver=0.7.4";
+import { CartReview } from "./review.js?ver=0.7.4";
 
 /**
  * Boots the runtime in #agent-app and wires the launcher button.
@@ -13,10 +13,44 @@ export class AssistantPanel {
    * The first chat message once the visitor has a key.
    */
   static greeting() {
-    const name = globalThis.agwpConfig?.siteName || "this site";
-    return globalThis.agwpConfig?.shop
-      ? `I can find answers in ${name}'s articles and pages, look up products and prices, and add them to your cart.`
-      : `I can find answers in ${name}'s articles and pages, with a link to each source.`;
+    return AssistantPanel.text("greeting");
+  }
+
+  /**
+   * Return one of the panel's texts in the page's language (class-agwp-mount.php).
+   *
+   * :param key: The text's name.
+   * :return: The text.
+   */
+  static text(key) {
+    return globalThis.agwpConfig?.text?.[key] || "";
+  }
+
+  /**
+   * Show the chat's own few words in the page's language. The runtime has them in English
+   * and sets some again on every message, so this watches them.
+   *
+   * :param app: The chat's root element.
+   */
+  static translate(app) {
+    const words = globalThis.agwpConfig?.text?.words || {};
+    const apply = () => {
+      const input = app.querySelector("#ns-input");
+      if (input && words[input.placeholder] && words[input.placeholder] !== input.placeholder) {
+        input.placeholder = words[input.placeholder];
+      }
+      for (const button of app.querySelectorAll("#ns-send, #ns-newchat")) {
+        const word = words[button.textContent];
+        if (word && word !== button.textContent) {
+          button.textContent = word;
+        }
+      }
+    };
+    apply();
+    const bar = app.querySelector("#ns-input")?.parentElement;
+    if (bar) {
+      new MutationObserver(apply).observe(bar, { subtree: true, childList: true, characterData: true, attributeFilter: ["placeholder"] });
+    }
   }
 
   /**
@@ -110,24 +144,22 @@ export class AssistantPanel {
     // is served as static files from the plugin's folder.
     const siteBase = globalThis.agwpConfig?.home || new URL("/", location.href).href;
     const runtimeBase = globalThis.agwpConfig?.runtime || new URL("runtime/", siteBase).href;
-    status.textContent = "Loading the assistant…";
+    status.textContent = AssistantPanel.text("loading");
     try {
       const { boot } = await import(new URL("index.js", runtimeBase).href);
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
-        sandboxWorkerUrl: new URL("sandbox-worker.js", runtimeBase).href,
       });
       AssistantPanel.engine = booted.engine;
       if (globalThis.agwpConfig?.shop) {
         // The same module instance the runtime loaded through the manifest.
-        const { SiteApi } = await import(new URL("site-actions.js", import.meta.url).href);
+        const { SiteApi } = await import("./site-actions.js?ver=0.7.4");
         CartReview.install(booted.engine, SiteApi);
       }
       ChatFollow.start(document.querySelector("#agent-app"));
+      AssistantPanel.translate(document.querySelector("#agent-app"));
       const needsKey = AssistantPanel.needsKey(booted.engine);
-      status.textContent = needsKey
-        ? "Add your AI provider key in AI model settings to start."
-        : "Assistant ready.";
+      status.textContent = AssistantPanel.text(needsKey ? "needsKey" : "ready");
       if (needsKey) {
         document.querySelector(".agwp-settings")?.setAttribute("open", "");
       } else {
@@ -136,7 +168,7 @@ export class AssistantPanel {
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
-      status.textContent = "The assistant could not load. You can still use the site directly.";
+      status.textContent = AssistantPanel.text("failed");
       console.error("Assistant startup failed", error);
       return null;
     }

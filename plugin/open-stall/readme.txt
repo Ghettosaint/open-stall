@@ -4,7 +4,7 @@ Tags: ai, woocommerce, chatbot, shopping assistant, ai agents
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.3
+Stable tag: 0.7.4
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -106,6 +106,11 @@ Agents can find them, but the assistant cannot add them to the cart yet. It give
 On [GitHub](https://github.com/Ghettosaint/open-stall). The plugin has no minified files. The `runtime` folder comes from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) under the Apache License 2.0. `runtime/CHANGES.txt` lists our changes. The three small files in `runtime/generated` were made by a tool in that project. They are readable and can be edited by hand.
 
 == Changelog ==
+
+= 0.7.4 =
+* Works better on sites without WooCommerce and on large sites.
+* With Polylang, the assistant answers from the pages in the visitor's language and links to the right contact page.
+* The button and the panel are in Bulgarian on Bulgarian pages.
 
 = 0.7.3 =
 * First version on WordPress.org.

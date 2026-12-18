@@ -17,7 +17,7 @@ globalThis.agwpConfig = {
   shop: { cartUrl: "https://shop.example/cart/", checkoutUrl: "https://shop.example/checkout/" },
 };
 // The same ?ver= as the plugin's own imports, so the tests and the plugin share one module.
-const { SiteApi } = await import(new URL(`assets/site-actions.js?ver=${VERSION}`, PLUGIN));
+const { SiteApi, SiteActions } = await import(new URL(`assets/site-actions.js?ver=${VERSION}`, PLUGIN));
 const { CartWindow } = await import(new URL(`assets/cart-window.js?ver=${VERSION}`, PLUGIN));
 const { registerActions } = await import(new URL(`assets/bridge-actions.js?ver=${VERSION}`, PLUGIN));
 
@@ -126,5 +126,70 @@ test("the runtime copies ask the visitor before every write", () => {
   for (const file of ["../plugin/open-stall/runtime/runner.js", "../shopper/runtime-0fcb116-2/runner.js"]) {
     const text = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.equal(text.match(/effect !== "read".*Changed by Open Stall/g)?.length, 2, file);
+  }
+});
+
+/**
+ * Stand in for a site with Bulgarian pages at its root and English ones under /en/.
+ *
+ * :param language: The page's language, or "" for the bridge.
+ * :return: The requests made.
+ */
+function fakeBilingualSite(language) {
+  Object.assign(globalThis.agwpConfig, {
+    language,
+    languages: [
+      { slug: "bg", name: "Български", home: "https://shop.example/" },
+      { slug: "en", name: "English", home: "https://shop.example/en/" },
+    ],
+  });
+  const calls = [];
+  const rows = [
+    { id: 1, title: "Цени", path: "pricing/" },
+    { id: 2, title: "Prices", path: "en/prices/" },
+    { id: 3, title: "Доставка", path: "dostavka/" },
+    { id: 4, title: "Delivery", path: "en/delivery/" },
+  ];
+  SiteApi.request = async (route, options = {}) => {
+    calls.push({ route, ...options });
+    if (route === "wp/v2/search") {
+      return rows.map((row) => ({ id: row.id, title: row.title, url: `https://shop.example/${row.path}`, subtype: "page" }));
+    }
+    if (route === "wp/v2/pages") {
+      const wanted = options.query.include?.split(",").map(Number);
+      return rows.filter((row) => !wanted || wanted.includes(row.id)).map((row) => ({
+        id: row.id, title: { rendered: row.title }, link: `https://shop.example/${row.path}`, content: { rendered: `<p>Text ${row.id}</p>` },
+      }));
+    }
+    return { name: "Test", description: "", home: "https://shop.example" };
+  };
+  return calls;
+}
+
+test("a page in one language gets that language's pages and policies", async () => {
+  for (const [language, ids, policy] of [["bg", [1, 3], "Доставка"], ["en", [2, 4], "Delivery"]]) {
+    fakeBilingualSite(language);
+    const info = await SiteActions.siteInfo({});
+    assert.deepEqual(info.pages.map((page) => page.id), ids);
+    assert.deepEqual(info.policies.map((page) => page.title), [policy]);
+  }
+});
+
+test("search puts the page's language first and still shows the other", async () => {
+  fakeBilingualSite("en");
+  const { results } = await SiteActions.searchContent({ query: "price" });
+  assert.deepEqual(results.map((item) => item.id), [2, 4, 1, 3]);
+});
+
+test("another site's agent sees every language", async () => {
+  fakeBilingualSite("");
+  assert.equal((await SiteActions.siteInfo({})).pages.length, 4);
+});
+
+test("the site info never downloads the text of every page", async () => {
+  const calls = fakeBilingualSite("bg");
+  await SiteActions.siteInfo({});
+  for (const call of calls.filter((item) => /content/.test(item.query?._fields || ""))) {
+    assert.equal(call.query.include, "3");
   }
 });

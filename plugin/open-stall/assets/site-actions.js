@@ -101,6 +101,54 @@ export class SiteApi {
 }
 
 /**
+ * On a site with several languages (Polylang), keeps answers in the page's language.
+ */
+export class SiteLanguages {
+  /**
+   * Find an address's language: the one whose home is the longest match, since the main
+   * language's home, such as https://site.example/, starts every address.
+   *
+   * :param url: The address.
+   * :return: The language's slug, or "".
+   */
+  static of(url) {
+    let best = { slug: "", home: "" };
+    for (const language of CONFIG.languages || []) {
+      if (String(url).startsWith(language.home) && language.home.length > best.home.length) {
+        best = language;
+      }
+    }
+    return best.slug;
+  }
+
+  /**
+   * Keep only the items in the page's language. All of them when there is one language, or
+   * when another site asks through the bridge and the page has no language.
+   *
+   * :param items: The items.
+   * :param url: Returns an item's address.
+   * :return: The items to use.
+   */
+  static only(items, url) {
+    return CONFIG.language && CONFIG.languages?.length
+      ? items.filter((item) => SiteLanguages.of(url(item)) === CONFIG.language)
+      : items;
+  }
+
+  /**
+   * Put the items in the page's language first, in the order they came.
+   *
+   * :param items: The items.
+   * :param url: Returns an item's address.
+   * :return: All the items.
+   */
+  static first(items, url) {
+    const own = SiteLanguages.only(items, url);
+    return own.length === items.length ? items : [...own, ...items.filter((item) => !own.includes(item))];
+  }
+}
+
+/**
  * The site actions. Each method returns plain JSON data, or {ok: false, reason} when
  * the site refuses and nothing changed.
  */
@@ -140,17 +188,24 @@ export class SiteActions {
     };
   }
 
+  /**
+   * The most pages get_site_info lists. The rest are found with search_content.
+   */
+  static MAX_PAGES = 60;
+
   static async siteInfo(args, { signal } = {}) {
-    const [index, pages] = await Promise.all([
+    const [index, all] = await Promise.all([
       SiteApi.request("", { query: { _fields: "name,description,url,home" }, signal }),
-      SiteApi.request("wp/v2/pages", { query: { per_page: 30, orderby: "menu_order", order: "asc", _fields: "id,title,link,parent,content" }, signal }).catch(() => []),
+      // Titles and links only: the texts of all pages can be more than a megabyte.
+      SiteApi.request("wp/v2/pages", { query: { per_page: 100, orderby: "menu_order", order: "asc", _fields: "id,title,link,parent" }, signal }).catch(() => []),
     ]);
+    const pages = SiteLanguages.only(all, (page) => page.link);
     // The policies a shopper asks about most, in the same answer, so an agent needs no
     // second call for them.
-    const policies = pages
-      .filter((page) => SiteActions.POLICY.test(SiteApi.text(page.title?.rendered)))
-      .slice(0, 3)
-      .map((page) => ({ title: SiteApi.text(page.title?.rendered), url: page.link, text: SiteApi.text(page.content?.rendered).slice(0, 1500) }));
+    const ids = pages.filter((page) => SiteActions.POLICY.test(SiteApi.text(page.title?.rendered))).slice(0, 3).map((page) => page.id);
+    const texts = ids.length
+      ? await SiteApi.request("wp/v2/pages", { query: { include: ids.join(","), orderby: "include", _fields: "id,title,link,content" }, signal }).catch(() => [])
+      : [];
     return {
       ok: true,
       name: index.name,
@@ -158,8 +213,10 @@ export class SiteActions {
       url: index.home || index.url,
       language: document.documentElement.lang || "",
       today: new Date().toISOString().slice(0, 10),
-      pages: pages.map((page) => ({ id: page.id, title: SiteApi.text(page.title?.rendered), url: page.link })),
-      policies,
+      pages: pages.slice(0, SiteActions.MAX_PAGES).map((page) => ({ id: page.id, title: SiteApi.text(page.title?.rendered), url: page.link })),
+      // True when the list is cut: search_content finds the others.
+      more_pages: pages.length > SiteActions.MAX_PAGES || all.length === 100,
+      policies: texts.map((page) => ({ title: SiteApi.text(page.title?.rendered), url: page.link, text: SiteApi.text(page.content?.rendered).slice(0, 1500) })),
       shop: CONFIG.shop || null,
     };
   }
@@ -186,13 +243,13 @@ export class SiteActions {
   static async searchContent(args, { signal } = {}) {
     const results = await SiteApi.request("wp/v2/search", {
       // Articles and pages only: products come from website_search_products.
-      query: { search: args.query, per_page: 8, type: "post", subtype: "post,page", _fields: "id,title,url,subtype" },
+      query: { search: args.query, per_page: CONFIG.languages?.length ? 30 : 8, type: "post", subtype: "post,page", _fields: "id,title,url,subtype" },
       signal,
     });
     return {
       ok: true,
       query: args.query,
-      results: results.map((item) => ({
+      results: SiteLanguages.first(results, (item) => item.url).slice(0, 8).map((item) => ({
         type: item.subtype === "page" ? "page" : "post",
         id: item.id,
         title: SiteApi.text(item.title),
