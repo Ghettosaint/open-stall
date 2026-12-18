@@ -1,0 +1,22 @@
+name: Reach the live sites
+
+# Run by hand. Checks that the public agent files of the demo sites answer
+# from a cloud server, the way crawlers and the judges' check reach them.
+on:
+  workflow_dispatch:
+
+jobs:
+  reach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch each agent-manifest.json
+        run: |
+          fail=0
+          for s in shoparound harbor linen north; do
+            for ua in "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36" "node"; do
+              code=$(curl -s -o /tmp/body -w "%{http_code}" -A "$ua" -H "Origin: https://example.com" "https://$s.tororank.com/agent-manifest.json")
+              echo "$s [$ua] $code $(head -c 80 /tmp/body | tr -d '\n')"
+              [ "$code" = "200" ] || fail=1
+            done
+          done
+          exit $fail
