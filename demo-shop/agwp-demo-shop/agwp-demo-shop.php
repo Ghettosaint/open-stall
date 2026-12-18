@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Open Stall Demo Shop
  * Description:       Fills a WooCommerce site with one of three made-up test shops (articles, pages and products) for trying Open Stall. Remove it when you are done.
- * Version:           0.3.0
+ * Version:           0.3.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * License:           GPL-3.0-or-later
@@ -143,6 +143,7 @@ class AGWP_Demo_Shop {
 			// An empty review form on every product looks unfinished in a demo.
 			update_option( 'woocommerce_enable_reviews', 'no' );
 		}
+		self::remove_samples();
 		if ( class_exists( 'WC_Install' ) ) {
 			// The shop, cart and checkout pages, when WooCommerce has not made them yet.
 			WC_Install::create_pages();
@@ -185,6 +186,24 @@ class AGWP_Demo_Shop {
 			$counts['photos'] = self::attach_photos( $shop_id, $shop );
 		}
 		return $counts;
+	}
+
+	/**
+	 * Move WordPress's sample post, its comment and the sample page to the trash, so the
+	 * demo shows only its own content. Each is left alone once someone has edited it.
+	 */
+	public static function remove_samples() {
+		foreach ( array( array( 'hello-world', 'post' ), array( 'sample-page', 'page' ) ) as $sample ) {
+			$post = get_page_by_path( $sample[0], OBJECT, $sample[1] );
+			if ( $post && 'publish' === $post->post_status && $post->post_modified_gmt === $post->post_date_gmt ) {
+				foreach ( get_comments( array( 'post_id' => $post->ID ) ) as $comment ) {
+					if ( 'A WordPress Commenter' === $comment->comment_author ) {
+						wp_trash_comment( $comment->comment_ID );
+					}
+				}
+				wp_trash_post( $post->ID );
+			}
+		}
 	}
 
 	/**
