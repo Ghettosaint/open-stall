@@ -211,3 +211,19 @@ function agwp_shop_no_mini_cart( $hooked ) {
 	return array_values( array_diff( (array) $hooked, array( 'woocommerce/mini-cart' ) ) );
 }
 add_filter( 'hooked_block_types', 'agwp_shop_no_mini_cart', 20 );
+
+/**
+ * Keep one account icon. WooCommerce adds one after every menu in the header, and the
+ * Cart link is a menu of its own (the one that never folds into the mobile menu).
+ *
+ * @param array|null $block    The account block to insert, or null for none.
+ * @param string     $type     Its block type.
+ * @param string     $position Where it goes, such as "after".
+ * @param array      $anchor   The block it goes next to.
+ * @return array|null The block, or null after the Cart link.
+ */
+function agwp_shop_one_account_icon( $block, $type, $position, $anchor ) {
+	$overlay = isset( $anchor['attrs']['overlayMenu'] ) ? $anchor['attrs']['overlayMenu'] : '';
+	return 'never' === $overlay ? null : $block;
+}
+add_filter( 'hooked_block_woocommerce/customer-account', 'agwp_shop_one_account_icon', 20, 4 );
