@@ -14,6 +14,8 @@ put the product in your cart.
 Both follow the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
 They were built for the Open Agentic Web Challenge.
 
+Watch it in 100 seconds: [Open Stall on YouTube](https://youtu.be/eNXq696jb2I).
+
 ## Try it
 
 No AI key and no account needed. The demo pays for the AI, within a daily limit.
