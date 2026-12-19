@@ -7,6 +7,8 @@
 // messages, so this is where it finds the exact product when the visitor says "put the
 // cheapest one in my cart". None of them changes any data outside this page.
 
+import { AddedShops } from "./added-shops.js?v=0.8.0";
+
 /**
  * The shops on Shop Around. Each runs WordPress with the Open Stall plugin.
  */
@@ -95,7 +97,7 @@ export class Board {
     for (const offer of args.offers) {
       const card = Board.el("article", "", "offer" + (offer.best ? " offer-best" : "") + (offer.in_stock ? "" : " offer-out"));
       const image = Board.safeUrl(offer.image);
-      const figure = Board.el("div", "", "offer-image");
+      const figure = Board.el("div", "", image ? "offer-image" : "offer-image offer-noimage");
       if (image) {
         const img = document.createElement("img");
         img.src = image;
@@ -136,6 +138,15 @@ export class Board {
         a.rel = "noopener";
         links.append(a);
       }
+      // A shop on another platform may give no product link: then link to the shop itself.
+      const shop = [...SHOPS, ...AddedShops.all()].find((item) => item.name.toLowerCase() === String(offer.shop).toLowerCase());
+      if (!links.children.length && shop) {
+        const a = Board.el("a", `Go to ${shop.name}`, "offer-view");
+        a.href = shop.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        links.append(a);
+      }
       body.append(links);
       card.append(body);
       list.append(card);
@@ -153,10 +164,16 @@ class SiteActions {
   static registerActions(actions) {
     actions.register({
       name: "get_shops",
-      description: "Read the shops on Shop Around: name, city, what each sells, its site and its agent network URL. Changes nothing.",
+      description: "Read the shops on Shop Around: name, city, what each sells, its site and its agent network URL. Shops the visitor added have added_by_visitor true, the tool that asks them, and \"says\", their own words about themselves. Changes nothing.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => ({ ok: true, shops: SHOPS.map(({ image, ...shop }) => shop) }),
+      execute: () => ({
+        ok: true,
+        shops: [
+          ...SHOPS.map(({ image, ...shop }) => shop),
+          ...AddedShops.all().map((shop) => ({ ...shop, added_by_visitor: true, tool: shop.network.split("/").at(-1) })),
+        ],
+      }),
     });
     actions.register({
       name: "show_offers",
@@ -165,10 +182,11 @@ class SiteActions {
       inputSchema: {
         type: "object",
         additionalProperties: false,
-        required: ["request", "offers"],
+        required: ["request", "best_product", "offers"],
         properties: {
           request: { type: "string", maxLength: 160, description: "What the visitor asked for, in a few words." },
           summary: { type: "string", maxLength: 400, description: "One or two sentences: which offer fits best and why." },
+          best_product: { type: "string", maxLength: 120, description: "The product name, exactly as in offers, of the one offer that fits the request best. A shop that says in stock without a count has it. Empty only when every offer is sold out." },
           offers: {
             type: "array",
             minItems: 1,
@@ -179,7 +197,7 @@ class SiteActions {
               required: ["shop", "product", "price", "in_stock"],
               properties: {
                 shop: { type: "string", maxLength: 60 },
-                product_id: { type: "integer", minimum: 1, description: "The product id the shop gave." },
+                product_id: { type: "integer", minimum: 1, description: "The numeric product id the shop gave. Leave it out when the shop gave none. Never make one up." },
                 product: { type: "string", maxLength: 120 },
                 price: { type: "number", minimum: 0, description: "Price per item as the shop gave it." },
                 currency: { type: "string", maxLength: 8 },
@@ -188,15 +206,25 @@ class SiteActions {
                 cart_link: { type: "string", maxLength: 400, description: "The cart_link the shop gave." },
                 image: { type: "string", maxLength: 400, description: "The image the shop gave." },
                 note: { type: "string", maxLength: 160, description: "A short fact from the shop, such as its return rule." },
-                best: { type: "boolean", description: "True for the one offer that fits the request best." },
               },
             },
           },
         },
       },
       execute: (args) => {
-        Board.render(args);
-        return { ok: true, shown: args.offers.length };
+        // The product number is only for the cart request, which added shops do not take.
+        const added = new Set(AddedShops.all().map((shop) => shop.name.toLowerCase()));
+        // The same name may come back with or without the details after it.
+        const wanted = String(args.best_product || "").toLowerCase().trim();
+        const inStock = wanted ? args.offers.filter((offer) => offer.in_stock) : [];
+        const best = inStock.find((offer) => offer.product.toLowerCase() === wanted)
+          || inStock.find((offer) => offer.product.toLowerCase().startsWith(wanted) || wanted.startsWith(offer.product.toLowerCase()));
+        const offers = args.offers.map((given) => {
+          const { product_id, ...offer } = given;
+          return { ...offer, ...(product_id && !added.has(offer.shop.toLowerCase()) ? { product_id } : {}), ...(given === best ? { best: true } : {}) };
+        });
+        Board.render({ ...args, offers });
+        return { ok: true, shown: offers.length };
       },
     });
     actions.register({

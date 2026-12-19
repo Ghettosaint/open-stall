@@ -62,6 +62,26 @@ sequenceDiagram
 The agents run in the visitor's browser and call an AI model over the web. There is no
 central server, no paid ranking and no platform fee. A shop is found by its address, the way a web page is.
 
+### Add any shop
+
+Shop Around is not limited to the three demo shops. Under the shop cards a visitor can type
+the address of any shop with an open agent, on any platform. The page reads the shop's
+public files once to check them. The shop is kept only in that visitor's browser, up to two
+at a time, and each question still waits for a yes on a card. A link such as
+`https://shoparound.tororank.com/?add=shop.example` fills the address in.
+
+### Tested with other people's sites
+
+- [Mandate Desk](https://jm-03.github.io/mandate-desk/), another contest entry, asked all
+  three demo shops for sealed bids on December 18, 2026. Its agent got their prices through
+  the plugin's bridge with no change on our side. The result is in
+  [its evidence file](https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md) and in
+  [issue #1](https://github.com/Ghettosaint/open-stall/issues/1).
+- Shop Around asked two shops we did not make, added by address, on December 18 and 19:
+  [Rumah Arny](https://kasirku.trade/toko/rumah-arny), a shop in Indonesia, and
+  [VoltParts](https://voltparts-agentic.vercel.app/), a demo parts shop. Both answered with
+  their own products, prices and stock.
+
 ## What the plugin does
 
 - Publishes the files agents look for: `agent-manifest.json`, the shop's agent network,
@@ -104,6 +124,9 @@ WooCommerce is optional. Without it the assistant answers from your articles and
 The longer guide, with the demo shops and Shop Around, is in [docs/install.md](docs/install.md).
 
 ## Call a shop from your own agent site
+
+To try a shop without writing anything, add its address on
+[Shop Around](https://shoparound.tororank.com/#add-shop).
 
 Every shop that runs Open Stall has a network address, such as
 `https://harbor.tororank.com/harbor_goods_agents`. Add it to your front agent's `tools`

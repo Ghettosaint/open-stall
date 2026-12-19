@@ -49,7 +49,8 @@ Shop Around is a static site. Extract `shop-around.zip` into the folder of a sit
 HTTPS. The `.htaccess` file sets the headers on Apache. On another server, send
 `Access-Control-Allow-Origin: *` with the JSON files.
 
-To ask your own shops, change three files:
+To try one more shop, use "Add another shop" on the page. It is kept only in your browser.
+To list your own shops for everyone, change three files:
 
 - `site-actions.js`: the list of shops on the page.
 - `shop_around.network.json`: the shops' network addresses in the front agent's `tools`,

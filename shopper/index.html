@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#f6f4ef">
     <title>Shop Around: ask once, every independent shop answers</title>
     <meta name="description" content="Shop Around asks independent shops' own AI assistants about price, stock, shipping and returns, compares the answers and lets you buy on the shop's own site.">
-    <link rel="stylesheet" href="shopper.css?v=0.7.5">
-    <script type="module" src="site.js?v=0.7.5"></script>
+    <link rel="stylesheet" href="shopper.css?v=0.8.0">
+    <script type="module" src="site.js?v=0.8.0"></script>
   </head>
   <body>
     <a class="skip" href="#assistant">Skip to the assistant</a>
@@ -71,6 +71,20 @@
         <p class="kicker">On Shop Around</p>
         <h2 id="shops-title">Independent shops, each with its own assistant</h2>
         <div id="shop-cards" class="shop-cards"></div>
+        <form id="add-shop" class="add-shop">
+          <div>
+            <h3>Add another shop</h3>
+            <p>Shop Around is not limited to these three. Type the address of any shop with an open agent, on any platform. It is kept only in your browser, and you still allow each question on a card.</p>
+          </div>
+          <div>
+            <label for="add-shop-address">The shop's address</label>
+            <div class="add-shop-row">
+              <input id="add-shop-address" name="address" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://shop.example">
+              <button>Add shop</button>
+            </div>
+            <p id="add-shop-status" role="status"></p>
+          </div>
+        </form>
       </section>
 
       <section id="owners" class="owners" aria-labelledby="owners-title">
@@ -81,7 +95,7 @@
           </div>
           <div>
             <p>Every shop here runs Open Stall, a free WordPress plugin. It gives your shop its own assistant and lets any shopping agent read your public products, prices, stock and policies, the way search engines read your pages. Agents never see a visitor's cart, and nothing goes into one without the visitor's click.</p>
-            <p>No platform fee, no ranking you pay for: your catalog answers for itself.</p>
+            <p>No platform fee, no ranking you pay for: your catalog answers for itself. Once the plugin runs, <a href="#add-shop">add your shop here</a> and see how a buyer's agent reads it.</p>
             <p class="owner-links">
               <a class="owner-try" href="https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/Ghettosaint/open-stall/main/playground/blueprint.json" target="_blank" rel="noopener">Try it as the shop owner</a>
               <a href="https://github.com/Ghettosaint/open-stall/releases/latest" target="_blank" rel="noopener">Download the plugin</a>

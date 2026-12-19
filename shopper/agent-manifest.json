@@ -33,7 +33,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls only the shops in allowed_peers, after the visitor agrees on a card for each."
+    "note": "Calls only the shops in allowed_peers and, in the visitor's own browser, shops that visitor adds by address, after the visitor agrees on a card for each."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -73,7 +73,7 @@
   },
   "actions": {
     "version": 1,
-    "module": "./site-actions.js?v=0.7.5",
+    "module": "./site-actions.js?v=0.8.0",
     "agentTools": [
       "get_shops",
       "show_offers",
