@@ -4,9 +4,9 @@
 // Cloudflare keeps .js and .css for a day, so every changed file needs a new address:
 // raise ?v= here, in index.html and in agent-manifest.json, and name the runtime folder
 // after the runtime's commit.
-import { ChatFollow } from "./chat-follow.js?v=0.8.0";
-import { SHOPS } from "./site-actions.js?v=0.8.0";
-import { AddedShops, AddShopError } from "./added-shops.js?v=0.8.0";
+import { ChatFollow } from "./chat-follow.js?v=0.8.1";
+import { SHOPS } from "./site-actions.js?v=0.8.1";
+import { AddedShops, AddShopError } from "./added-shops.js?v=0.8.1";
 
 /**
  * Mounts the Shop Around assistant.
@@ -137,10 +137,10 @@ class ShopAround {
     const status = document.querySelector("#assistant-status");
     const base = new URL("./", import.meta.url).href;
     try {
-      const { boot } = await import("./runtime-0fcb116-2/index.js");
+      const { boot } = await import("./runtime-0fcb116-3/index.js");
       const booted = await boot("#agent-app", {
         originUrl: base,
-        sandboxWorkerUrl: new URL("runtime-0fcb116-2/sandbox-worker.js", base).href,
+        sandboxWorkerUrl: new URL("runtime-0fcb116-3/sandbox-worker.js", base).href,
       });
       ChatFollow.start(document.querySelector("#agent-app"));
       const engine = booted.engine;

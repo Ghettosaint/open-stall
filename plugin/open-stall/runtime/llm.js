@@ -4,6 +4,7 @@
 import { assertModelForRouter, normalizeModelName } from "./model.js";
 import { ProviderError } from "./provider-error.js";
 import { ProviderHttpError } from "./provider-http-error.js";
+import { FundedSession } from "./funded-session.js"; // Changed by Open Stall.
 
 function hostOf(url) {
   try { return new URL(url).host; } catch { return url || "?"; }
@@ -124,7 +125,7 @@ export class LlmClient {
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";
       }
-      const resp = await fetch(`${this.baseUrl}/chat/completions`, {
+      const resp = await FundedSession.fetch(this.publisherFunded ? this.baseUrl : "", `${this.baseUrl}/chat/completions`, { // Changed by Open Stall: was fetch().
         method: "POST",
         headers,
         body: JSON.stringify(body),

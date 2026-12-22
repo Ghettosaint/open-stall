@@ -75,7 +75,10 @@ class AGWP_Settings {
 			'share_reads'    => true,
 			// The shop pays for visitors' AI through its own proxy (class-agwp-proxy.php).
 			'paid_ai'             => false,
-			'paid_ai_router'      => 'https://openrouter.ai/api/v1',
+			// "wordpress" for the provider connected in WordPress, "address" for the plugin's own
+			// address and key. Empty until the owner picks (AGWP_Proxy::source).
+			'paid_ai_source'      => '',
+			'paid_ai_router'      => '',
 			'paid_ai_model'       => '',
 			'paid_ai_daily'       => 300,
 			'paid_ai_per_visitor' => 60,
@@ -200,6 +203,8 @@ class AGWP_Settings {
 		$clean['cart_callers'] = array_values( array_unique( $clean['cart_callers'] ) );
 
 		$clean['paid_ai'] = ! empty( $input['paid_ai'] );
+		$paid_source             = isset( $input['paid_ai_source'] ) ? $input['paid_ai_source'] : '';
+		$clean['paid_ai_source'] = in_array( $paid_source, array( 'wordpress', 'address' ), true ) ? $paid_source : '';
 		$paid_router      = isset( $input['paid_ai_router'] ) ? esc_url_raw( trim( wp_unslash( $input['paid_ai_router'] ) ), array( 'https', 'http' ) ) : '';
 		// The shop's key goes to this address, so plain http only on this computer.
 		$paid_router_ok          = 'https' === wp_parse_url( $paid_router, PHP_URL_SCHEME ) || self::is_local_url( $paid_router );

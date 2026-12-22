@@ -7,7 +7,7 @@
 // messages, so this is where it finds the exact product when the visitor says "put the
 // cheapest one in my cart". None of them changes any data outside this page.
 
-import { AddedShops } from "./added-shops.js?v=0.8.0";
+import { AddedShops } from "./added-shops.js?v=0.8.1";
 
 /**
  * The shops on Shop Around. Each runs WordPress with the Open Stall plugin.

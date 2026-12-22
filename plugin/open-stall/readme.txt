@@ -4,7 +4,7 @@ Tags: ai, woocommerce, chatbot, shopping assistant, ai agents
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.4
+Stable tag: 0.8.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -46,7 +46,7 @@ It also works without WooCommerce. Then the assistant answers from your articles
 3. If you use WooCommerce, set the shop to "Live" under WooCommerce > Settings > Site visibility.
 4. Open Settings > Open Stall, press "Run the check" and fix what it lists.
 
-Visitors now see the "Ask" button. They can use their own AI key, or you can pay for their chats under "Pay for visitors' AI".
+Visitors now see the "Ask" button. They can use their own AI key, or you can pay for their chats under "Pay for visitors' AI", with the AI provider connected in WordPress or another one.
 
 == External services ==
 
@@ -69,7 +69,10 @@ The visitor can pick one of these, or type the address of another provider that 
 
 = When your site pays =
 
-This is off until you turn it on and save a key. Then a visitor's chat goes to your own site, and your server sends it to the provider address you typed, with your key. Your site's address and name are sent too. The provider's own terms and privacy policy apply, such as those above.
+This is off until you turn it on. Then a visitor's chat goes to your own site, and your server sends it to the AI provider you chose. The provider's own terms and privacy policy apply, such as those above. There are two ways to choose one:
+
+* On WordPress 7.0 or newer, the provider connected under Settings > Connectors. The chat goes through the AI Client in WordPress, which keeps the key.
+* Another provider that uses the OpenAI format. You type its address and key. Your site's address and name are sent to it too.
 
 = Other agent sites =
 
@@ -83,7 +86,11 @@ The plugin is free. The AI model is not always free. Visitors can use their own 
 
 = Where is my AI key kept? =
 
-If you pay for your visitors' AI, your key is saved in your site's database. It is used only on your server, and it is never shown to visitors or printed on the settings page. Set a spending limit at your provider too. The key is deleted when you delete the plugin.
+If you use the provider connected in WordPress, WordPress keeps the key and this plugin never stores it. If you type a key for another provider, it is saved in your site's database. It is used only on your server, and it is never shown to visitors or printed on the settings page. It is deleted when you delete the plugin. Set a spending limit at your provider in both cases.
+
+= Can a stranger use up the AI I pay for? =
+
+Only up to the limits you set. Shoppers have no account, so anyone who can chat can use what one visitor may use. Each call needs a short session that your server signs for that visitor and your site. Each visitor has a daily limit, the whole site has one too, and the model and the length of an answer are fixed on your server.
 
 = Do I need WooCommerce? =
 
@@ -106,6 +113,11 @@ Agents can find them, but the assistant cannot add them to the cart yet. It give
 On [GitHub](https://github.com/Ghettosaint/open-stall). The plugin has no minified files. The `runtime` folder comes from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) under the Apache License 2.0. `runtime/CHANGES.txt` lists our changes. The three small files in `runtime/generated` were made by a tool in that project. They are readable and can be edited by hand.
 
 == Changelog ==
+
+= 0.8.0 =
+* The AI you pay for can come from the provider connected in WordPress 7.0 or newer (Settings > Connectors).
+* Calls to the AI you pay for need a session that your server signs. Calls sent at the same moment can no longer pass the daily limits.
+* If your site uses a cache such as Cloudflare, clear it after this update.
 
 = 0.7.4 =
 * Works better on sites without WooCommerce and on large sites.

@@ -26,6 +26,13 @@ class AGWP_Router {
 	);
 
 	/**
+	 * Whether the files already wait for the AI providers' keys.
+	 *
+	 * @var bool
+	 */
+	private static $waited = false;
+
+	/**
 	 * Hook into WordPress.
 	 */
 	public static function init() {
@@ -36,6 +43,13 @@ class AGWP_Router {
 	 * Serve the request when it asks for one of the published files, then stop.
 	 */
 	public static function maybe_serve() {
+		// WordPress gives its AI Client the providers' keys at priority 20. When the shop pays
+		// through it, the files are built after that, or they would say that nobody pays.
+		if ( doing_action( 'init' ) && ! self::$waited && AGWP_Settings::get( 'paid_ai' ) && 'wordpress' === AGWP_Proxy::source() ) {
+			self::$waited = true;
+			add_action( 'init', array( __CLASS__, 'maybe_serve' ), 21 );
+			return;
+		}
 		$path = self::request_path();
 		if ( null === $path ) {
 			return;

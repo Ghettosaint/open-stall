@@ -123,7 +123,7 @@ test("a sold-out product opens no window", async () => {
 });
 
 test("the runtime copies ask the visitor before every write", () => {
-  for (const file of ["../plugin/open-stall/runtime/runner.js", "../shopper/runtime-0fcb116-2/runner.js"]) {
+  for (const file of ["../plugin/open-stall/runtime/runner.js", "../shopper/runtime-0fcb116-3/runner.js"]) {
     const text = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.equal(text.match(/effect !== "read".*Changed by Open Stall/g)?.length, 2, file);
   }
@@ -191,5 +191,95 @@ test("the site info never downloads the text of every page", async () => {
   await SiteActions.siteInfo({});
   for (const call of calls.filter((item) => /content/.test(item.query?._fields || ""))) {
     assert.equal(call.query.include, "3");
+  }
+});
+
+/**
+ * Stand in for a shop's AI proxy that gives sessions.
+ *
+ * :param options: known: the sessions it accepts. status: what /session answers.
+ * :return: The requests made and the function that puts fetch back.
+ */
+function fakeProxy({ known = new Set(), status = 200 } = {}) {
+  const calls = [];
+  const real = globalThis.fetch;
+  let made = 0;
+  globalThis.fetch = async (url, init = {}) => {
+    const session = init.headers?.["X-Open-Stall-Session"];
+    calls.push({ url, session, authorization: init.headers?.Authorization });
+    if (url.endsWith("/session")) {
+      made += 1;
+      known.add(`s${made}`);
+      return new Response(JSON.stringify({ session: `s${made}` }), { status });
+    }
+    const ok = status === 404 || known.has(session);
+    return new Response(ok ? "data: [DONE]\n\n" : "This chat has expired.", { status: ok ? 200 : 401 });
+  };
+  return { calls, known, restore: () => { globalThis.fetch = real; } };
+}
+
+test("Site-paid AI: calls at the same moment share one session, and a lapsed one is renewed", async () => {
+  const { FundedSession } = await import(new URL("runtime/funded-session.js", PLUGIN));
+  const proxy = fakeProxy();
+  const router = "https://a.example/llm";
+  globalThis.location = { origin: "https://a.example" };
+  const ask = () => FundedSession.fetch(router, `${router}/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json" } });
+  try {
+    await Promise.all([ask(), ask()]);
+    assert.deepEqual(proxy.calls.map((call) => call.session), [undefined, "s1", "s1"]);
+    proxy.known.clear();
+    const answers = await Promise.all([ask(), ask()]);
+    assert.deepEqual(answers.map((answer) => answer.status), [200, 200]);
+    assert.equal(proxy.calls.filter((call) => call.url.endsWith("/session")).length, 2);
+  } finally {
+    delete globalThis.location;
+    proxy.restore();
+  }
+});
+
+test("Site-paid AI on another site: a session is started only when that site's AI asks", async () => {
+  const { FundedSession } = await import(new URL("runtime/funded-session.js", PLUGIN));
+  const router = "https://c.example/llm";
+  const ask = () => FundedSession.fetch(router, `${router}/chat/completions`, { method: "POST", headers: {} });
+  const proxy = fakeProxy();
+  globalThis.location = { origin: "https://page.example" };
+  try {
+    const answers = await Promise.all([ask(), ask()]);
+    assert.deepEqual(answers.map((answer) => answer.status), [200, 200]);
+    assert.ok(proxy.calls[0].url.endsWith("/chat/completions"));
+    assert.equal(proxy.calls.filter((call) => call.url.endsWith("/session")).length, 1);
+    const before = proxy.calls.length;
+    assert.equal((await ask()).status, 200);
+    assert.equal(proxy.calls.length, before + 1);
+  } finally {
+    delete globalThis.location;
+    proxy.restore();
+  }
+});
+
+test("Site-paid AI: a router without sessions works as before", async () => {
+  const { FundedSession } = await import(new URL("runtime/funded-session.js", PLUGIN));
+  const proxy = fakeProxy({ status: 404 });
+  const router = "https://b.example/llm";
+  try {
+    globalThis.location = { origin: "https://b.example" };
+    for (let i = 0; i < 2; i += 1) {
+      assert.equal((await FundedSession.fetch(router, `${router}/chat/completions`, { headers: {} })).status, 200);
+    }
+    assert.equal(proxy.calls.filter((call) => call.url.endsWith("/session")).length, 1);
+  } finally {
+    delete globalThis.location;
+    proxy.restore();
+  }
+});
+
+test("A visitor's own key goes to their provider with no session", async () => {
+  const { LlmClient } = await import(new URL("runtime/llm.js", PLUGIN));
+  const proxy = fakeProxy({ status: 404 });
+  try {
+    await new LlmClient({ baseUrl: "https://provider.example/v1", apiKey: "visitor-key" }).chat({ model: "m", messages: [] });
+    assert.deepEqual(proxy.calls, [{ url: "https://provider.example/v1/chat/completions", session: undefined, authorization: "Bearer visitor-key" }]);
+  } finally {
+    proxy.restore();
   }
 });

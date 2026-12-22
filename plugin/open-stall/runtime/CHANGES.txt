@@ -9,3 +9,5 @@ Apache License 2.0 (LICENSE.txt). Changed by the Open Stall plugin's dev/sync-ru
   within 180 seconds. Upstream: once, 4 calls, 90 seconds.
 - sandbox.js was replaced, and sandbox-worker.js removed: code from other sites never runs.
 - langchain-runner.mjs was left out.
+- funded-session.js was added, and llm.js uses it: a call to an AI the site pays for
+  carries a short session from the site's server.

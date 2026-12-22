@@ -1,7 +1,7 @@
 # Bulgarian for what visitors see. The settings page is in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: Open Stall 0.7.4\n"
+"Project-Id-Version: Open Stall 0.8.0\n"
 "Language: bg_BG\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -75,3 +75,5 @@ msgstr "AI моделът на този сайт е зает. Опитайте �
 msgid "The AI this site pays for is not available right now. To keep going, add your own key in AI model settings."
 msgstr "AI моделът на този сайт не е достъпен в момента. За да продължите, добавете свой ключ в настройките на AI модела."
 
+msgid "This chat has expired. Reload the page to go on."
+msgstr "Този чат изтече. Презаредете страницата, за да продължите."

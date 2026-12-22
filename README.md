@@ -94,8 +94,10 @@ at a time, and each question still waits for a yes on a card. A link such as
 - Lets every agent on the web read public data: products, prices, stock, articles and
   policies.
 - Lets only the sites the owner lists ask for a product to be added to the cart.
-- Can pay for visitors' AI through a small proxy on the shop's server. The key stays on
-  the server. There is a daily limit for the shop and one for each visitor.
+- Can pay for visitors' AI through a small proxy on the shop's server. The AI is the
+  provider connected in WordPress 7.0 or newer, or one the owner sets by address and key.
+  The key stays on the server. Each call needs a short session the server signs. There is
+  a daily limit for the shop and one for each visitor.
 - Checks itself. "Run the check" reads the public files the way another site does and
   says what to fix, such as a cache or a security plugin that blocks them.
 
@@ -182,6 +184,8 @@ undone.
 - The browser waits about three minutes for the click in the shop's window. After that
   the visitor has to ask again.
 - The limit per visitor goes by IP address, so people in one office share it.
+- With the provider connected in WordPress, an answer appears all at once. Its AI Client
+  cannot send the words one by one.
 - The agent cannot add products with choices, such as size or color. The visitor picks
   those on the product's page.
 - We have not tested it with WordPress cache and security plugins yet.

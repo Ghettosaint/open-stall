@@ -10,3 +10,6 @@
 .agwp-admin .agwp-advanced { max-width: 960px; margin-top: 8px; }
 .agwp-admin .agwp-advanced summary { cursor: pointer; font-weight: 600; }
 .agwp-admin .agwp-error { color: #b32d2e; }
+.agwp-admin fieldset .description { margin: 2px 0 10px 24px; }
+/* The address and key are for a provider that WordPress does not hold. */
+.agwp-admin form:has(input[value="wordpress"]:checked) .agwp-own-provider { display: none; }
